@@ -1,0 +1,26 @@
+# Data (recreated by scripts; never commit)
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+*.duckdb
+*.duckdb.wal
+*.parquet
+*.csv.gz
+
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Mac
+.DS_Store

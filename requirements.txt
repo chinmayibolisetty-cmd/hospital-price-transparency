@@ -1,0 +1,16 @@
+# Step 0-3: data, pipeline, tests
+duckdb
+pandas
+pyarrow
+dbt-duckdb
+pytest
+python-dotenv
+
+# Step 4-5: add when you get there (pip install -r requirements.txt again)
+# polars
+# jupyter
+# scikit-learn
+# statsmodels
+# matplotlib
+# plotly
+# anthropic
