@@ -1,5 +1,5 @@
 -- One row per California CMS hospital (CCN) with the covariates and subgroup flags
--- from PLAN.md section 5. Health system (AHRQ) is joined separately once the file is in.
+-- from PLAN.md section 5, including the AHRQ health system (as of 2023).
 
 with cms as (
     select *
@@ -27,6 +27,23 @@ dsh_cutoff as (
     join ipps using (ccn)
     where cms.hospital_type = 'Acute Care Hospitals'
       and ipps.dsh_pct is not null
+),
+
+-- Corporate parents that own 2+ California acute care or critical access hospitals with
+-- no AHRQ system ID. 'N/A' is AHRQ's placeholder for "no parent", not a parent. Counting
+-- only the hospitals analyzed keeps out VA, military, psychiatric and rehab chains.
+-- assert_corporate_parent_clusters pins the parents this selects.
+multi_hospital_parents as (
+    select a.corp_parent_id
+    from cms
+    join {{ ref('stg_ahrq_hospital_linkage') }} as a using (ccn)
+    left join {{ ref('system_overrides') }} as o using (ccn)
+    where cms.hospital_type in ('Acute Care Hospitals', 'Critical Access Hospitals')
+      and coalesce(o.health_sys_id, a.health_sys_id) is null
+      and a.corp_parent_id is not null
+      and a.corp_parent_id != 'N/A'
+    group by a.corp_parent_id
+    having count(*) >= 2
 ),
 
 located as (
@@ -80,9 +97,38 @@ select
     r.primary_ruca,
     -- Rural = primary RUCA 4-10 (micropolitan, small town or rural), the usual
     -- metropolitan / non-metropolitan split. Codes 1-3 are metropolitan.
-    case when r.primary_ruca is not null then r.primary_ruca >= 4 end as is_rural
+    case when r.primary_ruca is not null then r.primary_ruca >= 4 end as is_rural,
+    a.ccn is not null as in_ahrq,
+    coalesce(o.health_sys_id, a.health_sys_id) as health_sys_id,
+    coalesce(o.health_sys_name, a.health_sys_name) as health_sys_name,
+    o.ccn is not null as is_system_override,
+    a.corp_parent_id,
+    a.corp_parent_name,
+    -- Cluster for the system random intercept, clustered SEs and system-level HHI
+    -- (PLAN.md section 5), in this order:
+    --   1. AHRQ health system, or a hand-checked override (seed system_overrides);
+    --   2. a multi-hospital corporate parent, when the hospital has no system ID
+    --      (deviation from the AHRQ definition, decided 2026-12-17: AHMC and KPC own
+    --      several hospitals that negotiate as a group but are not AHRQ systems);
+    --   3. otherwise the hospital is its own cluster.
+    case
+        when coalesce(o.health_sys_id, a.health_sys_id) is not null
+            then coalesce(o.health_sys_id, a.health_sys_id)
+        when mp.corp_parent_id is not null then 'corp_parent:' || mp.corp_parent_id
+        else 'independent:' || l.ccn
+    end as system_cluster_id,
+    case
+        when coalesce(o.health_sys_id, a.health_sys_id) is not null then 'ahrq_system'
+        when mp.corp_parent_id is not null then 'corporate_parent'
+        else 'independent'
+    end as system_cluster_source
 from located as l
 cross join dsh_cutoff as c
 left join {{ ref('int_hospital_beds') }} as b using (ccn)
 left join {{ ref('stg_census_county_income') }} as inc using (county_fips)
 left join {{ ref('stg_ruca_zip') }} as r using (zip5)
+left join {{ ref('stg_ahrq_hospital_linkage') }} as a using (ccn)
+left join {{ ref('system_overrides') }} as o using (ccn)
+left join multi_hospital_parents as mp
+    on mp.corp_parent_id = a.corp_parent_id
+   and coalesce(o.health_sys_id, a.health_sys_id) is null

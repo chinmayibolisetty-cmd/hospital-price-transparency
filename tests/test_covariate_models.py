@@ -169,6 +169,20 @@ def covariates() -> duckdb.DuckDBPyConnection:
             ('90001', 1), ('90002', 1), ('90003', 1), ('90004', 1), ('96001', 4), ('92357', 1)
         ) t(zip5, primary_ruca)"""
     )
+    con.execute(
+        """CREATE TABLE stg_ahrq_hospital_linkage AS SELECT * FROM (VALUES
+            ('050001', 'HSI1', 'System One', 'CP1', 'Parent One'),
+            ('050002', 'HSI1', 'System One', 'CP1', 'Parent One'),
+            ('050003', NULL, NULL, 'CP2', 'Chain Without System'),
+            ('051300', NULL, NULL, 'CP2', 'Chain Without System'),
+            ('05127F', NULL, NULL, 'N/A', 'N/A')
+        ) t(ccn, health_sys_id, health_sys_name, corp_parent_id, corp_parent_name)"""
+    )
+    con.execute(
+        """CREATE TABLE system_overrides AS
+           SELECT '050004' AS ccn, 'HSI1' AS health_sys_id, 'System One' AS health_sys_name,
+                  'test' AS reason"""
+    )
     con.execute(f"CREATE TABLE out AS {render('int_hospital_covariates')}")
     return con
 
@@ -209,3 +223,33 @@ def test_location_falls_back_when_not_in_pos(covariates: duckdb.DuckDBPyConnecti
 
 def test_income_joins_on_county_fips(covariates: duckdb.DuckDBPyConnection) -> None:
     assert scalar(covariates, "SELECT county_income FROM out WHERE ccn = '051300'") == 60000
+
+
+def test_system_cluster_rules(covariates: duckdb.DuckDBPyConnection) -> None:
+    rows = {
+        ccn: (cluster, source)
+        for ccn, cluster, source in covariates.execute(
+            "SELECT ccn, system_cluster_id, system_cluster_source FROM out"
+        ).fetchall()
+    }
+    # AHRQ system.
+    assert rows["050001"] == rows["050002"] == ("HSI1", "ahrq_system")
+    # Not in AHRQ, but a hand-checked override puts it in the system.
+    assert rows["050004"] == ("HSI1", "ahrq_system")
+    # Two analyzed hospitals (acute care + CAH) share a parent with no system ID.
+    assert rows["050003"] == rows["051300"] == ("corp_parent:CP2", "corporate_parent")
+    # 'N/A' is not a parent, and VA hospitals are outside the analyzed types.
+    assert rows["05127F"] == ("independent:05127F", "independent")
+
+
+def test_single_hospital_parent_stays_independent(covariates: duckdb.DuckDBPyConnection) -> None:
+    covariates.execute("UPDATE stg_ahrq_hospital_linkage SET corp_parent_id = 'CP3' WHERE ccn = '051300'")
+    covariates.execute(f"CREATE OR REPLACE TABLE out2 AS {render('int_hospital_covariates')}")
+    cluster = scalar(covariates, "SELECT system_cluster_id FROM out2 WHERE ccn = '050003'")
+    assert cluster == "independent:050003"
+
+
+def test_in_ahrq_flag(covariates: duckdb.DuckDBPyConnection) -> None:
+    rows = dict(covariates.execute("SELECT ccn, in_ahrq FROM out").fetchall())
+    assert rows["051300"] is True
+    assert rows["050004"] is False

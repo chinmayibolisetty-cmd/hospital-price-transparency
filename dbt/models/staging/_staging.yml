@@ -138,3 +138,11 @@ models:
     columns:
       - name: zip5
         data_tests: [unique, not_null]
+
+  - name: stg_ahrq_hospital_linkage
+    description: One row per CCN in the AHRQ Compendium 2023 hospital linkage file, all states.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: health_sys_id
+        description: AHRQ health system; null when the hospital is not in a system.

@@ -73,7 +73,7 @@ models:
   - name: int_hospital_covariates
     description: >
       One row per California CMS hospital: ownership group, stars, beds, county income,
-      DSH and safety-net flag, RUCA and rural flag. Health system is not joined yet.
+      DSH and safety-net flag, RUCA and rural flag, AHRQ health system (as of 2023).
     columns:
       - name: ccn
         data_tests:
@@ -90,3 +90,15 @@ models:
         description: Top quartile of DSH among California acute care IPPS hospitals; null outside IPPS.
       - name: is_rural
         description: Primary RUCA 4-10; null when the ZIP has no RUCA code.
+      - name: in_ahrq
+        data_tests: [not_null]
+      - name: system_cluster_id
+        description: >
+          AHRQ health_sys_id (or a system_overrides row); else 'corp_parent:<id>' for a
+          multi-hospital corporate parent without a system ID; else 'independent:<ccn>'.
+        data_tests: [not_null]
+      - name: system_cluster_source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['ahrq_system', 'corporate_parent', 'independent']}

@@ -44,6 +44,15 @@ sources:
         config:
           meta:
             external_location: "read_csv('../data/raw/usda_ruca_2020_zip_{{ var('ruca_date') }}.csv', header=true, all_varchar=true)"
+  - name: ahrq
+    tables:
+      - name: hospital_linkage
+        description: >
+          AHRQ Compendium of U.S. Health Systems, 2023 hospital linkage file, all states.
+          Read as latin1 because some names are not valid UTF-8. System assignments are as of 2023.
+        config:
+          meta:
+            external_location: "read_csv('../data/raw/ahrq_compendium_2023_hospital_linkage.csv', header=true, all_varchar=true, encoding='latin1')"
   - name: matching
     description: Output of analysis/match_facilities.py. Run it after the staging models.
     tables:
