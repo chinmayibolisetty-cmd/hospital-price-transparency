@@ -56,6 +56,7 @@ def con(notebook: dict[str, Any]) -> duckdb.DuckDBPyConnection:
                   ('c', '2026-10-02', NULL, '80053', NULL, 10),
                   ('c', '2026-10-02', '80053', '80053', NULL, 11),
                   ('c', '2026-10-02', NULL, NULL, '470', 30000),
+                  ('c', '2026-10-02', NULL, NULL, '807', 9000),
                   ('c', '2026-10-02', '470', NULL, NULL, 1),
                   ('c', '2026-10-02', '99999', NULL, NULL, 1),
                   ('c', '2026-09-01', '70553', NULL, NULL, 90),
@@ -76,6 +77,7 @@ def test_filter_keeps_only_expected_rows(con: duckdb.DuckDBPyConnection) -> None
         ("c", "470", "MS-DRG", 30000.0),  # 470 in the CPT column is not MS-DRG 470
         ("c", "80053", "CPT", 10.0),  # CPT code published in the hcpcs column
         ("c", "80053", "CPT", 11.0),  # in both columns, but counted once
+        ("c", "807", "MS-DRG", 9000.0),
     ]
 
 
@@ -89,4 +91,4 @@ def test_facilities_keep_every_current_california_site(con: duckdb.DuckDBPyConne
 
 def test_service_codes_are_unique(notebook: dict[str, Any]) -> None:
     codes = [code for _, code, _ in notebook["SERVICES"]]
-    assert len(codes) == len(set(codes)) == 13
+    assert len(codes) == len(set(codes)) == 15

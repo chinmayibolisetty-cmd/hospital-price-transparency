@@ -51,3 +51,25 @@ pip install -r requirements.txt
 ## Responsible use
 
 Prices shown are negotiated facility rates, not anyone's out-of-pocket cost. This project uses only public, hospital-level data and no patient data.
+
+## Prices by service
+
+<!-- price-summary:start -->
+Negotiated facility rates at California hospitals, not what a patient pays. Each hospital's median comes first; the table shows the spread of those medians. Services marked † may include physician fees and are left out of the quality analysis. Fewer than 30 hospitals is marked thin.
+
+| Service | Code | Comparable rates | Hospitals | 10th pct | Median | 90th pct |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Complete blood count with differential | CPT 85025 | 10,416 | 271 | $8 | $9 | $37 |
+| Comprehensive metabolic panel | CPT 80053 | 10,629 | 269 | $10 | $12 | $52 |
+| Screening mammogram | CPT 77067 | 14,215 | 233 | $103 | $160 | $354 |
+| MRI lower-limb joint (knee), no contrast | CPT 73721 | 14,090 | 237 | $261 | $376 | $1,123 |
+| CT abdomen and pelvis, with contrast | CPT 74177 | 8,507 | 267 | $364 | $494 | $1,135 |
+| MRI brain, with and without contrast | CPT 70553 | 9,725 | 261 | $397 | $560 | $1,847 |
+| Diagnostic colonoscopy | CPT 45378 | 6,087 | 216 | $335 | $1,177 | $4,211 |
+| Cataract removal with lens | CPT 66984 | 3,734 | 168 | $1,832 | $2,898 | $7,569 |
+| Knee arthroscopy, meniscectomy | CPT 29881 | 4,475 | 194 | $1,721 | $4,188 | $9,473 |
+| Major joint replacement or reattachment of lower extremity, without MCC | MS-DRG 470 | 3,530 | 176 | $17,651 | $21,134 | $32,480 |
+| New patient office visit, moderate † | CPT 99204 | 5,173 | 135 | $69 | $155 | $400 |
+| Vaginal delivery, routine care † | CPT 59400 | 1,509 | 108 | $1,994 | $3,534 | $9,802 |
+| Cesarean delivery, routine care † | CPT 59510 | 1,582 | 103 | $1,995 | $3,639 | $10,844 |
+<!-- price-summary:end -->

@@ -40,7 +40,11 @@ flagged as (
         -- 50x is deliberately loose, to catch likely errors and not ordinary price variation.
         coalesce(standard_charge_dollar > 50 * service_setting_median, false)
             as is_over_50x_median,
-        copy_number > 1 as is_duplicate
+        copy_number > 1 as is_duplicate,
+        -- Revenue codes 0960-0989 are professional fee lines. Most of these rows do not say
+        -- billing_class = 'professional', so they survive the drop above.
+        coalesce(regexp_matches(all_codes, 'RC:09[6-8][0-9]'), false)
+            as is_professional_revenue_code
     from measured
 )
 
@@ -51,6 +55,8 @@ select
     service,
     code,
     code_type,
+    s.code_billing_note,
+    s.in_quality_model,
     payer_name,
     payer_name_raw,
     payer_parent,
@@ -83,6 +89,7 @@ select
     is_under_1_dollar,
     is_over_50x_median,
     is_duplicate,
+    is_professional_revenue_code,
     -- Fixed prices for a whole service. Per diem is per day and percent of charges depends
     -- on the bill, so neither compares directly. Unknown billing class is still allowed:
     -- excluding it would remove most of the data.
@@ -91,5 +98,10 @@ select
         and not is_under_1_dollar
         and not is_over_50x_median
         and not is_duplicate
+        and not is_professional_revenue_code
         and not is_stale_file as is_comparable_dollar
 from flagged
+-- Codes are unique in the services seed, so joining on code alone is safe.
+left join (
+    select code, code_billing_note, in_quality_model from {{ ref('services') }}
+) as s using (code)

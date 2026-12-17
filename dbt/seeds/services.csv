@@ -1,0 +1,16 @@
+code,code_type,service,code_billing_note,in_quality_model
+70553,CPT,"MRI brain, with and without contrast",,true
+73721,CPT,"MRI lower-limb joint (knee), no contrast",,true
+74177,CPT,"CT abdomen and pelvis, with contrast",,true
+77067,CPT,Screening mammogram,,true
+80053,CPT,Comprehensive metabolic panel,,true
+85025,CPT,Complete blood count with differential,,true
+45378,CPT,Diagnostic colonoscopy,,true
+66984,CPT,Cataract removal with lens,,true
+29881,CPT,"Knee arthroscopy, meniscectomy",,true
+59400,CPT,"Vaginal delivery, routine care",may include professional fees,false
+59510,CPT,"Cesarean delivery, routine care",may include professional fees,false
+470,MS-DRG,"Major joint replacement or reattachment of lower extremity, without MCC",,true
+99204,CPT,"New patient office visit, moderate",may include professional fees,false
+807,MS-DRG,"Vaginal delivery without sterilization or D&C, without CC/MCC",,true
+788,MS-DRG,"Cesarean section without sterilization, without CC/MCC",,true

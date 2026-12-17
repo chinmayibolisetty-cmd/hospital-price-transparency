@@ -24,12 +24,19 @@ Flagged rows are kept. One row can have several flags.
 | --- | --- | ---: | ---: |
 | `billing_class_unknown` | The hospital did not say facility or professional | 180,225 | 180 |
 | `is_missing_dollar` | No dollar amount | 19,872 | 185 |
+| `is_professional_revenue_code` | Revenue code 0960–0989, used for professional fees | 41,734 | 25 |
 | `is_duplicate` | Extra copy of an identical row | 10,159 | 25 |
 | `is_over_50x_median` | Over 50 times the median for the same service and setting | 1,106 | 69 |
 | `is_stale_file` | File dated more than 12 months before the crawl | 410 | 3 |
 | `is_under_1_dollar` | Under $1 (70 of these are exactly $0.01) | 127 | 23 |
 
-`is_comparable_dollar` marks **131,790 rows in 279 price lists**: fee schedule or case rates with a dollar amount and none of the flags above except `billing_class_unknown`. Of these, 92,837 have an unknown billing class, so some may be physician fees. The risk is highest for office visits (99204) and deliveries (59400, 59510).
+`is_comparable_dollar` marks **93,672 rows in 279 price lists**: fee schedule or case rates with a dollar amount and none of the flags above except `billing_class_unknown`.
+
+`code_billing_note` marks 59400, 59510 and 99204 as "may include professional fees", because they are global packages or visits. They stay in descriptive tables but are left out of the quality analysis (`in_quality_model`). That leaves 85,408 comparable rows for the quality analysis.
+
+### Professional fee lines
+
+Most professional fee lines do not say `billing_class = 'professional'`, so the drop above misses them. Revenue codes 0960–0989 identify them. Before this flag, they were 29% of comparable rows, and half of all screening mammogram rows. Their medians are far lower: $51 vs $171 for mammograms and $89 vs $500 for knee MRIs. They come from 25 price lists, mostly the Adventist Health system.
 
 ### Methodology (`rate_basis`)
 
@@ -57,6 +64,15 @@ Nine price lists with prices are dated before 2026. All are kept, but only three
 | Pacifica Hospital of the Valley | 2025-11-19 | 2026-10-02 | 159 | No |
 | Cedars-Sinai Medical Center | 2025-11-26 | 2026-10-02 | 906 | No |
 | Cedars-Sinai Marina Hospital | 2025-11-26 | 2026-10-02 | 550 | No |
+
+### Knee arthroscopy (29881)
+
+Before the professional fee flag, the median across all rows ($1,281) was a third of the median across hospitals ($4,123). There were 3,270 comparable rows under $1,000, from 28 price lists.
+
+- **Component charges, not full procedures:** 3,128 of them carry professional fee revenue codes (0989, 0975, 0960), mostly from Adventist Health hospitals (White Memorial, Glendale, Lodi, San Joaquin and others). Their list prices are only $306–$418, compared with thousands of dollars for the full procedure elsewhere. Most rows say the service had no claims in the past year.
+- **Real low rates:** most of the remaining low rows are Medi-Cal rates of $551 and $790, repeated across many hospitals and plans. These stay.
+
+After the flag, the hospital median is $4,188 from 194 hospitals.
 
 ### High rates and Watsonville
 

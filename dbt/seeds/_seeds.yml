@@ -1,0 +1,22 @@
+seeds:
+  - name: services
+    description: >
+      Services in scope. in_quality_model is false where the CPT code is a global package
+      or visit that may include physician fees; those stay in descriptive tables only.
+      MS-DRG 807 and 788 are added for the next Colab run.
+    config:
+      column_types: {code: varchar, code_type: varchar, service: varchar,
+                     code_billing_note: varchar, in_quality_model: boolean}
+    columns:
+      - name: code
+        data_tests: [unique, not_null]
+      - name: code_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['CPT', 'MS-DRG']}
+      - name: code_billing_note
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['may include professional fees']}
+      - name: in_quality_model
+        data_tests: [not_null]

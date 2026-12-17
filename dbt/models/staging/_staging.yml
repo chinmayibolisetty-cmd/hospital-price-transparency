@@ -17,10 +17,15 @@ models:
       - name: code
         data_tests:
           - not_null
-          - accepted_values:
-              arguments:
-                values: ['70553', '73721', '74177', '77067', '80053', '85025', '45378',
-                         '66984', '29881', '59400', '59510', '470', '99204']
+          - relationships:
+              arguments: {to: ref('services'), field: code}
+      - name: code_billing_note
+        description: '"may include professional fees" for 59400, 59510 and 99204.'
+      - name: in_quality_model
+        data_tests: [not_null]
+      - name: is_professional_revenue_code
+        description: Revenue code 0960-0989 (professional fees). Excluded from is_comparable_dollar.
+        data_tests: [not_null]
       - name: code_type
         data_tests:
           - not_null
@@ -51,7 +56,8 @@ models:
       - name: is_comparable_dollar
         description: >
           Fee schedule or case rate with a dollar amount, and not under $1, over 50x the
-          median, a duplicate or from a stale file. Billing class may still be unknown.
+          median, a duplicate, a professional revenue code or from a stale file. Billing class
+          may still be unknown.
         data_tests: [not_null]
 
   - name: stg_facilities

@@ -15,8 +15,9 @@ vars:
   trilliant_date: "2026-12-16"
   cms_date: "2026-12-15"
 
+seed-paths: ["seeds"]
+
 models:
   hpt:
-    staging:
-      # Tables, not views: the sources use relative paths that only work from dbt/.
-      +materialized: table
+    # Tables, not views: the sources use relative paths that only work from dbt/.
+    +materialized: table

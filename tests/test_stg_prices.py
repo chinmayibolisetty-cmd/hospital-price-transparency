@@ -33,7 +33,8 @@ ROWS = """
     ('percent',      'outpatient', 'facility',     'percent of total billed charges', 100, '2026-04-01'),
     ('no_method',    'outpatient', 'facility',     NULL,           100,   '2026-04-01'),
     ('12_months',    'outpatient', 'facility',     'fee schedule', 100,   '2025-10-02'),
-    ('stale',        'outpatient', 'facility',     'fee schedule', 100,   '2025-10-01')
+    ('stale',        'outpatient', 'facility',     'fee schedule', 100,   '2025-10-01'),
+    ('prof_rc',      'outpatient', 'facility',     'fee schedule', 100,   '2026-04-01')
 """
 
 
@@ -50,7 +51,15 @@ def con() -> duckdb.DuckDBPyConnection:
                    DATE '2026-10-02' AS crawl_date, '70553' AS code{extra}
             FROM (VALUES {ROWS}) t(payer_name, setting, billing_class, methodology, dollars, file_date)"""
     )
-    sql = Template(MODEL.read_text()).render(source=lambda *_: "raw_prices")
+    con.execute("UPDATE raw_prices SET all_codes = 'CPT:70553 | RC:0975' WHERE payer_name = 'prof_rc'")
+    con.execute("UPDATE raw_prices SET all_codes = 'CPT:70553 | RC:0610' WHERE payer_name = 'normal'")
+    con.execute(
+        """CREATE TABLE services AS SELECT '70553' AS code, 'CPT' AS code_type,
+           NULL::VARCHAR AS code_billing_note, true AS in_quality_model"""
+    )
+    sql = Template(MODEL.read_text()).render(
+        source=lambda *_: "raw_prices", ref=lambda *_: "services"
+    )
     con.execute(f"CREATE TABLE stg_prices AS {sql}")
     return con
 
@@ -62,7 +71,7 @@ def payers(con: duckdb.DuckDBPyConnection, condition: str) -> list[str]:
 
 
 def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> None:
-    assert len(payers(con, "true")) == 14
+    assert len(payers(con, "true")) == 15
     assert "physician" not in payers(con, "true")
 
 
@@ -75,6 +84,7 @@ def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> N
         ("is_under_1_dollar", ["penny"]),
         ("is_over_50x_median", ["over_50x"]),
         ("is_duplicate", ["twin"]),
+        ("is_professional_revenue_code", ["prof_rc"]),
         ("rate_basis = 'missing'", ["no_method"]),
         (
             "is_comparable_dollar",
@@ -84,6 +94,10 @@ def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> N
 )
 def test_flags(con: duckdb.DuckDBPyConnection, flag: str, expected: list[str]) -> None:
     assert payers(con, flag) == expected
+
+
+def test_service_details_are_joined(con: duckdb.DuckDBPyConnection) -> None:
+    assert con.execute("SELECT bool_and(in_quality_model) FROM stg_prices").fetchone()[0]
 
 
 def test_row_ids_are_unique(con: duckdb.DuckDBPyConnection) -> None:
