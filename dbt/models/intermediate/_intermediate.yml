@@ -1,0 +1,32 @@
+models:
+  - name: int_facility_ccn
+    description: One row per Trilliant facility, with its CCN and how it was matched.
+    columns:
+      - name: facility_id
+        description: One row, and so at most one CCN, per facility.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_facilities'), field: facility_id}
+      - name: price_list_id
+        data_tests: [not_null]
+      - name: match_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [license, hcai_id, ccn_in_license_field, npi_published, npi_directory,
+                         name_zip, manual_override, none]
+      - name: match_outcome
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['matched', 'review: names differ', 'review: several CCNs',
+                         'review: name match', 'CCN not in CMS ratings file',
+                         'state record has no CCN', 'unmatched']
+      - name: ccn_in_cms
+        data_tests: [not_null]
+      - name: is_usable
+        data_tests: [not_null]

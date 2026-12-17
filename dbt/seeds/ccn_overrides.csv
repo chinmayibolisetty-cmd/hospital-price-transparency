@@ -1,0 +1,8 @@
+facility_id,hospital_name,ccn,reason
+a33425d5-7eb9-5b45-af12-916ca89c536d,Ronald Reagan UCLA Medical Center,050262,"Published license 930000162 belongs to Coast Plaza Hospital (050771). CMS 050262 has the same name and address: 757 Westwood Plaza, Los Angeles 90095."
+7fe1c44d-c755-5892-baf7-ec49d05e2b42,Santa Monica UCLA Medical Center and Orthopaedic Hospital,050112,"Published license 930000049 belongs to East Los Angeles Doctors Hospital (050641). CMS 050112 has the same name and address: 1250 16th Street, Santa Monica 90404."
+3269aae2-01ed-5c93-b502-5bd269649936,ADVENTIST HEALTH DELANO,050608,"Published license 120000184 belongs to Mercy Hospital, Bakersfield (050295). CMS 050608 has the same name and address: 1401 Garces Highway, Delano 93215."
+4c7cc6a0-5a54-5bcd-bb6a-97744cffdc1e,ADVENTIST HEALTH DELANO,050608,"Second record for Adventist Health Delano with the same wrong license (see above); no address published."
+40c4fd21-3902-5500-a8b7-34bc5933c307,UCLA West Valley Medical Center,050481,"Published license 930000028 belongs to Kedren Community Mental Health Center (054083). CMS 050481 has the same name and address: 7300 Medical Center Drive, West Hills 91307. Found by address audit."
+9c5ecaed-830d-576e-a307-0eb40bc98caa,DIGNITY HEALTH (Mercy Hospital Downtown),050295,"License matched Bakersfield Memorial Hospital (050036), but the location is Mercy Hospital Downtown at 2215 Truxtun Avenue, Bakersfield 93301, the address of CMS 050295. Found by address audit."
+1d1d2928-2b89-5344-bb8d-047d61f53d18,DIGNITY HEALTH (Mercy Hospital Downtown),050295,"Second record of Mercy Hospital Downtown with the same evidence (see above)."

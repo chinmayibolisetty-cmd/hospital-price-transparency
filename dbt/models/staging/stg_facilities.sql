@@ -3,7 +3,8 @@
 with cleaned as (
     select
         *,
-        nullif(trim(split_part(license_number, '|', 1)), '') as license_trimmed,
+        -- The first run of digits; files add text such as 'license_', '|CA' or '_CA'.
+        nullif(regexp_extract(license_number, '(\d+)', 1), '') as license_digits,
         coalesce(
             nullif(enriched_hospital_address, 'Not provided'), hospital_address[1]
         ) as published_address
@@ -28,11 +29,14 @@ select
         nullif(regexp_extract(published_address, '(\d{5})(-\d{4})?\s*$', 1), '')
     ) as zip_code,
     license_number as license_number_raw,
-    -- Some files drop the leading zero of a nine-digit license number.
+    -- California licenses have nine digits; some files drop the leading zero.
     case
-        when regexp_full_match(license_trimmed, '\d{8}') then '0' || license_trimmed
-        else license_trimmed
+        when length(license_digits) = 9 then license_digits
+        when length(license_digits) = 8 then '0' || license_digits
     end as license_number,
+    -- Some files put a CMS Certification Number (05xxxx in California) in this field.
+    case when regexp_full_match(license_digits, '05\d{4}') then license_digits end
+        as ccn_in_license_field,
     case when len(type_2_npi) > 0 then type_2_npi end as npi_published,
     case when len(directory_organization_npis) > 0 then directory_organization_npis end
         as npi_directory,

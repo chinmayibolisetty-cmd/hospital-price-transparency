@@ -107,6 +107,52 @@ There is no CMS Facility ID (CCN), so hospitals still need to be matched to CMS.
 | All states | 5,435 | 3,166 |
 | California | 378 | 279 |
 
+## California facility files (for matching to CMS)
+
+- **Personal fields removed at ingest.** The CDPH locations file lists facility administrators' names, contact emails, phone and fax numbers, and licensee business names. The download script keeps only the 24 columns needed for matching. It records the original CSV's checksum in `data/MANIFEST.md` and then deletes it, so those fields are never stored.
+- **The crosswalk has no personal fields**, so its original file is kept.
+- **Ages differ.** The crosswalk is from October 2024; the locations file was extracted on 2026-11-30. CCNs come from the locations file first.
+
+## Crosswalk to CMS (`int_facility_ccn`)
+
+Each Trilliant facility gets at most one CMS Certification Number (CCN). Facilities are matched by state license number (or a CCN published in its place), then NPI, then name within the ZIP code. The script is `analysis/match_facilities.py`.
+
+**CCN rule:** the CDPH locations file (Nov 2026) is used first. The crosswalk (Oct 2024) is used instead when the locations CCN is not in the CMS hospital file, is outside the hospital CCN ranges, or is a parent's CCN while the crosswalk has the facility's own. This rule picked the crosswalk for Scripps Green Hospital (050424, not 059815) and Loma Linda University Behavioral Medicine Center (054093, not its parent's 050327).
+
+| Outcome | Facilities | Used in analysis |
+| --- | ---: | :---: |
+| Matched | 370 | Yes |
+| Matched; names differ (renamed hospitals or owners' names) | 9 | Yes |
+| CCN not in the CMS ratings file (long-term care and rehab hospitals) | 30 | No |
+| Unmatched (psychiatric health facilities, licensed outside CDPH) | 8 | No |
+| State record has no CCN | 2 | No |
+
+**Hand-checked fixes (`dbt/seeds/ccn_overrides.csv`):** seven facility records had a published license number belonging to another hospital. Each was matched by name and address in the CMS file instead: Ronald Reagan UCLA (050262), Santa Monica UCLA (050112), Adventist Health Delano (050608, two records), UCLA West Valley (050481), and Mercy Hospital Downtown, Bakersfield (050295, two records). The last two were found by checking every match's address against the CMS address.
+
+**Analysis grain is the CCN.** 379 usable facilities link to 283 CCNs. 17 CCNs have more than one price list (for example Kaiser campus pairs), and their comparable rates are pooled in `hospital_service_prices`, with `n_price_lists` recorded.
+
+## Coverage gaps
+
+California CMS hospitals linked to a price list:
+
+| CMS type | Hospitals | Linked | Share |
+| --- | ---: | ---: | ---: |
+| Acute care | 275 | 216 | 78.5% |
+| Critical access | 38 | 32 | 84.2% |
+
+The 65 unlinked hospitals are **not in Trilliant's California data**, rather than failed matches. Several whole systems are missing:
+
+| System | Hospitals missing |
+| --- | ---: |
+| Sutter Health (including CPMC, Alta Bates Summit, Eden, Mills-Peninsula, Memorial Modesto, Memorial Los Banos, Novato) | 23 |
+| UCI Health (Fountain Valley, Los Alamitos, Lakewood) | 3 |
+| PIH Health (Whittier, Downey, Good Samaritan) | 3 |
+| Cottage Health (Santa Barbara, Goleta Valley, Santa Ynez Valley) | 3 |
+| County hospitals (Santa Clara Valley, Ventura County, San Joaquin General, Contra Costa Regional) | 4 |
+| Other independent or smaller-system hospitals | 29 |
+
+UCLA Health is fully linked after the hand-checked fixes. Sutter is the largest gap: a major Northern California system, so results for Northern California, and for nonprofit systems generally, should be read with that in mind.
+
 ## Tests
 
-`dbt build` runs 32 tests on keys, links between tables, accepted values and row counts. All pass.
+`dbt build` runs 66 data tests on keys, links between tables, accepted values, row counts and crosswalk rules, and builds 2 seeds and 6 models. All pass.

@@ -54,3 +54,18 @@ def test_read_table_keeps_leading_zeros(tmp_path: Path, suffix: str) -> None:
     assert result.loc[0, "LICENSE_NUMBER"] == "030000290"
     assert result.loc[0, "CCN"] == "050001"
     assert pd.isna(result.loc[0, "NPI"])
+
+
+def test_select_columns_drops_others_and_requires_listed() -> None:
+    frame = pd.DataFrame({"FACID": ["1"], "CONTACT_EMAIL": ["a@b.test"], "CCN": ["050001"]})
+    assert list(chhs.select_columns(frame, ("FACID", "CCN")).columns) == ["FACID", "CCN"]
+    assert list(chhs.select_columns(frame, None).columns) == ["FACID", "CONTACT_EMAIL", "CCN"]
+    with pytest.raises(ValueError, match="NPI"):
+        chhs.select_columns(frame, ("FACID", "NPI"))
+
+
+def test_locations_never_keep_contact_fields() -> None:
+    locations = [r for r in chhs.RESOURCES if r.stem == "cdph_facility_locations"][0]
+    assert locations.columns is not None and not locations.keep_original
+    personal = {"FACADMIN", "CONTACT_EMAIL", "CONTACT_FAX", "CONTACT_PHONE_NUMBER", "BUSINESS_NAME"}
+    assert personal.isdisjoint(locations.columns)

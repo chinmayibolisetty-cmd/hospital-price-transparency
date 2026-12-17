@@ -20,3 +20,24 @@ seeds:
               arguments: {values: ['may include professional fees']}
       - name: in_quality_model
         data_tests: [not_null]
+
+  - name: ccn_overrides
+    description: >
+      Hand-checked CCNs for facilities whose published license number points to another
+      hospital. Each row gives the evidence.
+    config:
+      column_types: {facility_id: varchar, hospital_name: varchar, ccn: varchar, reason: varchar}
+    columns:
+      - name: facility_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_facilities'), field: facility_id}
+      - name: ccn
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_cms_hospitals'), field: ccn}
+      - name: reason
+        data_tests: [not_null]

@@ -7,9 +7,11 @@ Usage: ~/venvs/hpt/bin/python ingest/download_chhs_facilities.py
 - Licensed and Certified Healthcare Facility Locations (CDPH): license number and NPI.
   Fallback matching source.
 
-Saves each original file and a Parquet copy (all columns, as text) to data/raw/ with
-today's date, saves the data dictionaries beside them, and records the data files in
-data/MANIFEST.md.
+Saves a Parquet copy (needed columns only, as text) to data/raw/ with today's date,
+saves the data dictionaries beside them, and records the original files' checksums in
+data/MANIFEST.md. The locations file lists administrator names and contact details, so
+its original CSV is deleted once its checksum is recorded; those columns never reach
+the Parquet copy. The crosswalk has no personal fields, so its original is kept.
 """
 
 import json
@@ -36,6 +38,8 @@ class Resource:
     resource_id: str
     stem: str
     is_data: bool = True
+    columns: tuple[str, ...] | None = None  # None keeps every column.
+    keep_original: bool = True
 
 
 RESOURCES = [
@@ -43,8 +47,18 @@ RESOURCES = [
              "chhs_elms_aspen_crosswalk"),
     Resource("licensed-facility-crosswalk", "5da6b920-b646-4324-b86c-3c4b1405fc42",
              "chhs_elms_aspen_crosswalk_dictionary", is_data=False),
-    Resource("healthcare-facility-locations", "f0ae5731-fef8-417f-839d-54a0ed3a126e",
-             "cdph_facility_locations"),
+    Resource(
+        "healthcare-facility-locations", "f0ae5731-fef8-417f-839d-54a0ed3a126e",
+        "cdph_facility_locations",
+        columns=(
+            "FACID", "FACNAME", "LICENSE_NUMBER", "LICENSE_STATUS_DESCRIPTION",
+            "LICENSED_CERTIFIED", "CCN", "NPI", "FLAG", "PARENT_FACID", "ISFACMAIN",
+            "FAC_FAC_RELATIONSHIP_TYPE_CODE", "FAC_TYPE_CODE", "FAC_FDR",
+            "CRITICAL_ACCESS_HOSPITAL", "TERMINAT_SW", "CAPACITY", "ADDRESS", "CITY", "ZIP",
+            "COUNTY_NAME", "LATITUDE", "LONGITUDE", "HCAI_ID", "DATA_DATE",
+        ),
+        keep_original=False,
+    ),
     Resource("healthcare-facility-locations", "dcc79560-c7ae-49f3-9b04-d498667e5572",
              "cdph_facility_locations_dictionary", is_data=False),
 ]
@@ -108,6 +122,16 @@ def read_table(path: Path) -> pd.DataFrame:
     return frame
 
 
+def select_columns(frame: pd.DataFrame, columns: tuple[str, ...] | None) -> pd.DataFrame:
+    """Keep only the listed columns, and stop if any is missing."""
+    if columns is None:
+        return frame
+    missing = [name for name in columns if name not in frame.columns]
+    if missing:
+        raise ValueError(f"Expected columns are missing: {missing}")
+    return frame[list(columns)]
+
+
 def source_label(package: dict) -> str:
     """Describe the dataset for the manifest, with its catalog link."""
     result = package["result"]
@@ -126,10 +150,15 @@ def main() -> None:
         if not resource.is_data:
             print(f"Saved {path.relative_to(ROOT)}")
             continue
-        table = read_table(path)
-        table.to_parquet(path.with_suffix(".parquet"), index=False)
+        table = select_columns(read_table(path), resource.columns)
+        parquet = path.with_suffix(".parquet")
+        table.to_parquet(parquet, index=False)
+        # The checksum is of the original file, so it is recorded before any deletion.
         update_manifest(MANIFEST, path, len(table), today, source_label(packages[resource.dataset]))
-        print(f"Saved {path.relative_to(ROOT)}: {len(table):,} rows, {table.shape[1]} columns")
+        print(f"Saved {parquet.relative_to(ROOT)}: {len(table):,} rows, {table.shape[1]} columns")
+        if not resource.keep_original:
+            path.unlink()
+            print(f"Deleted {path.relative_to(ROOT)} (checksum is in the manifest)")
 
 
 if __name__ == "__main__":

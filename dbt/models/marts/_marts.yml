@@ -11,3 +11,21 @@ models:
         data_tests: [unique, not_null]
       - name: hospitals
         data_tests: [not_null]
+
+  - name: hospital_service_prices
+    description: >
+      One row per CMS hospital (CCN) and service. Comparable rates are pooled across all
+      price lists linked to the CCN; n_price_lists says how many contributed.
+    columns:
+      - name: ccn
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_cms_hospitals'), field: ccn}
+      - name: code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('services'), field: code}
+      - name: n_price_lists
+        data_tests: [not_null]

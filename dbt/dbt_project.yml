@@ -14,6 +14,8 @@ vars:
   # Dates in the source file names. Change these after a new download.
   trilliant_date: "2026-12-16"
   cms_date: "2026-12-15"
+  # Date of analysis/match_facilities.py output in data/processed/.
+  match_date: "2026-12-16"
 
 seed-paths: ["seeds"]
 

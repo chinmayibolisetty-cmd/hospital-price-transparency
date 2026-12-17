@@ -48,6 +48,18 @@ source ~/venvs/hpt/bin/activate
 pip install -r requirements.txt
 ```
 
+Then, in order:
+
+```bash
+python ingest/download_cms_hospitals.py         # CMS hospitals
+python ingest/download_chhs_facilities.py       # California license and CCN lists
+# Run ingest/colab_filter_prices.ipynb in Colab; put its two Parquet files in data/processed/
+cd dbt && dbt build && cd ..                    # staging models
+python analysis/match_facilities.py             # facility to CCN matching
+cd dbt && dbt build && cd ..                    # crosswalk and marts
+python analysis/readme_price_table.py           # refresh the table below
+```
+
 ## Responsible use
 
 Prices shown are negotiated facility rates, not anyone's out-of-pocket cost. This project uses only public, hospital-level data and no patient data.

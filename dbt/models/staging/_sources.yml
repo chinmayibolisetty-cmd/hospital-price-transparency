@@ -16,3 +16,10 @@ sources:
         config:
           meta:
             external_location: "read_parquet('../data/raw/cms_hospital_general_information_{{ var('cms_date') }}.parquet')"
+  - name: matching
+    description: Output of analysis/match_facilities.py. Run it after the staging models.
+    tables:
+      - name: facility_ccn_matches
+        config:
+          meta:
+            external_location: "read_parquet('../data/processed/facility_ccn_matches_{{ var('match_date') }}.parquet')"

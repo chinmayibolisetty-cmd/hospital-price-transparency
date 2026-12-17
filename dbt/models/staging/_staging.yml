@@ -72,6 +72,10 @@ models:
           - not_null
           - accepted_values:
               arguments: {values: ['CA']}
+      - name: license_number
+        description: Nine-digit California license; null when the published value is something else.
+      - name: ccn_in_license_field
+        description: A CCN that the hospital published in its license field.
       - name: is_stale_file
         data_tests: [not_null]
 
