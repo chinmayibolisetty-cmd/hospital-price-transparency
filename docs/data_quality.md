@@ -167,7 +167,13 @@ Built 2026-12-17. The main bed count is POS certified beds (CMS Provider of Serv
 
 Median IPPS/POS ratio: 0.94. Correlation of the log counts: 0.91.
 
-**No longer active in POS** (they keep their POS beds and are flagged with `pos_is_active = false`):
+**Why the counts differ.** The two files count different things:
+- **POS: certified beds.** These are the beds the state survey agency certified for Medicare at the hospital's last survey. They are close to the licensed maximum.
+- **IPPS: average available beds from the cost report.** This is bed days available ÷ days in the cost report period. Beds that are not staffed or not in service for part of the year count less. Units paid outside IPPS, such as psychiatric and rehabilitation units, skilled nursing beds and nursery, are left out.
+
+So IPPS running lower is expected: it is lower for 76 of the 106 flagged hospitals, and the median ratio is 0.94. The cases where IPPS is higher are more likely a CCN that covers several campuses, or a change in beds since the last survey. POS stays the main count because it covers critical access hospitals and the county HHI needs one source for every hospital. A sensitivity check refits the main model with log(IPPS beds) for acute care hospitals (PLAN.md section 8).
+
+**No longer active in POS** (they keep their POS beds and are flagged with `pos_is_active = false`). On 2026-12-17 the POS Q3 2026 file had no active record at any of the three UCI Health addresses, searched by exact address and by street number plus ZIP. So they have no new CCN yet. CMS General Information (2026-12-15) still lists all three under these CCNs, with star ratings. They are not in Trilliant's price data, so `ccn_overrides.csv` (keyed by Trilliant facility) is unchanged. Recheck with the next POS quarter.
 
 | CCN | Hospital | POS certified beds |
 | --- | --- | ---: |

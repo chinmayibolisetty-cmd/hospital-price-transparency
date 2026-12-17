@@ -24,11 +24,12 @@ sources:
       - name: ipps_impact
         description: >
           FY 2026 IPPS final rule impact file, all IPPS hospitals. Tab-separated, one title line
-          before the header. ignore_errors skips 2 Texas rows (CCN 670128, 670131) whose names
-          contain invalid UTF-8; assert_ipps_rows_complete checks no other row is lost.
+          before the header. Read as latin1 because two Texas names (CCN 670128, 670131) contain
+          bytes that are not valid UTF-8; every byte is valid latin1, so no row is dropped.
+          (DuckDB accepts 'latin1' but rejects the spelling 'latin-1'.)
         config:
           meta:
-            external_location: "read_csv('../data/raw/ipps_fy2026_impact_{{ var('ipps_date') }}/FY 2026 IPPS Final Rule Impact File.txt', delim='\\t', skip=1, header=true, all_varchar=true, ignore_errors=true)"
+            external_location: "read_csv('../data/raw/ipps_fy2026_impact_{{ var('ipps_date') }}/FY 2026 IPPS Final Rule Impact File.txt', delim='\\t', skip=1, header=true, all_varchar=true, encoding='latin1')"
   - name: census
     tables:
       - name: county_income
