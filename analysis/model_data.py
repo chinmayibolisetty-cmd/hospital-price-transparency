@@ -22,7 +22,7 @@ COMPARABLE_BASES = ("fee_schedule", "case_rate")
 
 RATE_COLUMNS = [
     "ccn", "code", "payer_parent", "line_of_business", "negotiated_dollar", "rate_basis",
-    "is_missing_dollar", "is_under_1_dollar", "is_over_50x_median", "is_duplicate",
+    "is_missing_dollar", "is_under_1_dollar", "is_over_50x_median", "is_under_50th_median", "is_duplicate",
     "is_professional_revenue_code", "is_stale_file", "billing_class_unknown",
 ]
 
@@ -34,6 +34,7 @@ class MedianOptions:
     payers: str = "commercial"  # "commercial" (incl. Exchange), "group_commercial" or "all"
     include_stale: bool = False  # S4
     drop_unknown_billing: bool = False  # S5
+    keep_low_rates: bool = False  # S13: keep rates under 1/50 of the service median
 
 
 def connect(database: Path = DATABASE) -> duckdb.DuckDBPyConnection:
@@ -73,6 +74,9 @@ def comparable_mask(rates: pd.DataFrame, options: MedianOptions) -> pd.Series:
         & ~rates["is_duplicate"]
         & ~rates["is_professional_revenue_code"]
     )
+    if not options.keep_low_rates:
+        # Plan amendment preregistration-v2: under 1/50 of the service median is not a price.
+        keep &= ~rates["is_under_50th_median"]
     if not options.include_stale:
         keep &= ~rates["is_stale_file"]
     if options.drop_unknown_billing:

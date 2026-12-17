@@ -29,6 +29,8 @@ ROWS = """
     ('high_setting', 'inpatient',  'facility',     'fee schedule', 5001,  '2026-04-01'),
     ('penny',        'outpatient', 'facility',     'fee schedule', 0.01,  '2026-04-01'),
     ('one_dollar',   'outpatient', 'facility',     'fee schedule', 1,     '2026-04-01'),
+    ('exactly_50th', 'outpatient', 'facility',     'fee schedule', 2,     '2026-04-01'),
+    ('under_50th',   'outpatient', 'facility',     'fee schedule', 1.99,  '2026-04-01'),
     ('no_dollar',    'outpatient', 'facility',     'fee schedule', NULL,  '2026-04-01'),
     ('percent',      'outpatient', 'facility',     'percent of total billed charges', 100, '2026-04-01'),
     ('no_method',    'outpatient', 'facility',     NULL,           100,   '2026-04-01'),
@@ -71,7 +73,7 @@ def payers(con: duckdb.DuckDBPyConnection, condition: str) -> list[str]:
 
 
 def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> None:
-    assert len(payers(con, "true")) == 15
+    assert len(payers(con, "true")) == 17
     assert "physician" not in payers(con, "true")
 
 
@@ -83,12 +85,14 @@ def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> N
         ("is_missing_dollar", ["no_dollar"]),
         ("is_under_1_dollar", ["penny"]),
         ("is_over_50x_median", ["over_50x"]),
+        # Outpatient median is 100, so the cutoff is 2 (strictly below).
+        ("is_under_50th_median", ["one_dollar", "penny", "under_50th"]),
         ("is_duplicate", ["twin"]),
         ("is_professional_revenue_code", ["prof_rc"]),
         ("rate_basis = 'missing'", ["no_method"]),
         (
             "is_comparable_dollar",
-            ["12_months", "exactly_50x", "high_setting", "normal", "one_dollar", "twin", "unknown"],
+            ["12_months", "exactly_50th", "exactly_50x", "high_setting", "normal", "twin", "unknown"],
         ),
     ],
 )

@@ -40,6 +40,11 @@ flagged as (
         -- 50x is deliberately loose, to catch likely errors and not ordinary price variation.
         coalesce(standard_charge_dollar > 50 * service_setting_median, false)
             as is_over_50x_median,
+        -- Mirror of the 50x rule, added by plan amendment preregistration-v2 (2026-12-17):
+        -- under 1/50 of the median is too low to be a price for the service. Sharp files
+        -- put multiplier-like values (1.00, 1.15, 1.30) in the dollar field.
+        coalesce(standard_charge_dollar < service_setting_median / 50, false)
+            as is_under_50th_median,
         copy_number > 1 as is_duplicate,
         -- Revenue codes 0960-0989 are professional fee lines. Most of these rows do not say
         -- billing_class = 'professional', so they survive the drop above.
@@ -88,6 +93,7 @@ select
     is_missing_dollar,
     is_under_1_dollar,
     is_over_50x_median,
+    is_under_50th_median,
     is_duplicate,
     is_professional_revenue_code,
     -- Fixed prices for a whole service. Per diem is per day and percent of charges depends
@@ -97,6 +103,7 @@ select
         and not is_missing_dollar
         and not is_under_1_dollar
         and not is_over_50x_median
+        and not is_under_50th_median
         and not is_duplicate
         and not is_professional_revenue_code
         and not is_stale_file as is_comparable_dollar

@@ -53,10 +53,15 @@ models:
       - name: is_over_50x_median
         description: Over 50 times the median for the same service and setting. Not deleted.
         data_tests: [not_null]
+      - name: is_under_50th_median
+        description: >
+          Under 1/50 of the median for the same service and setting (plan amendment
+          preregistration-v2). Not deleted.
+        data_tests: [not_null]
       - name: is_comparable_dollar
         description: >
-          Fee schedule or case rate with a dollar amount, and not under $1, over 50x the
-          median, a duplicate, a professional revenue code or from a stale file. Billing class
+          Fee schedule or case rate with a dollar amount, and not under $1, over 50x or under
+          1/50 of the median, a duplicate, a professional revenue code or from a stale file. Billing class
           may still be unknown.
         data_tests: [not_null]
 

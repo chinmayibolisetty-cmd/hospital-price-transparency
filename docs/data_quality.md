@@ -27,6 +27,7 @@ Flagged rows are kept. One row can have several flags.
 | `is_professional_revenue_code` | Revenue code 0960–0989, used for professional fees | 41,734 | 25 |
 | `is_duplicate` | Extra copy of an identical row | 10,159 | 25 |
 | `is_over_50x_median` | Over 50 times the median for the same service and setting | 1,106 | 69 |
+| `is_under_50th_median` | Under 1/50 of the median for the same service and setting (plan amendment v2, 2026-12-17) | 443 | 38 |
 | `is_stale_file` | File dated more than 12 months before the crawl | 410 | 3 |
 | `is_under_1_dollar` | Under $1 (70 of these are exactly $0.01) | 127 | 23 |
 
@@ -152,6 +153,34 @@ The 65 unlinked hospitals are **not in Trilliant's California data**, rather tha
 | Other independent or smaller-system hospitals | 29 |
 
 UCLA Health is fully linked after the hand-checked fixes. Sutter is the largest gap: a major Northern California system, so results for Northern California, and for nonprofit systems generally, should be read with that in mind.
+
+## Implausibly low rates (plan amendment v2)
+
+Found in the shuffled-ratings dry run on 2026-12-17, before any model was fit on real star ratings. Three Sharp hospitals had the three lowest price indexes (−3.4 to −4.6 SD) because their commercial "rates" were not prices.
+
+**What the Sharp values look like.** The four Sharp hospitals (Grossmont, Coronado, Chula Vista, Memorial) publish from what appears to be one system chargemaster, with identical gross charges. Their low values look like **neither per-unit prices nor component charges, but multipliers or percentages entered in the dollar field**:
+- **Same numbers across services.** $1.00, $1.15 and $1.30 recur for MRI brain, MRI knee, colonoscopy, CT, CBC and CMP, whose gross charges range from $197 to $6,083. A per-unit price or a component (such as a supply line) would scale with the service; these do not. 1.00 / 1.15 / 1.30 read as 100% / 115% / 130% of some base fee schedule.
+- **Only at Sharp.** No other hospital publishes these three values as commercial rates (37 rows, all at the four Sharp hospitals).
+- **Other values are just as implausible.** Two Sharp rows are annotated "100.00% of Medi-cal" yet hold $6.36 (CT) and $8.60 (colonoscopy), so the dollar field is not the Medi-Cal price either. Others ($3.64, $3.80, $5.29, $6.48, $9.30) fit no pattern.
+- **Wide ranges in the same files.** min_negotiated is $0.01 or $1.00, while max_negotiated is $2,700–$6,000 for the same services.
+
+**Rule added:** rates under 1/50 of the median for the same service and setting are flagged `is_under_50th_median` and are no longer comparable, mirroring the over-50× rule. 443 rates in 38 price lists are flagged, and 123 had been comparable. Commercial, acute care: 59 rates at 7 hospitals, 37 of them at Sharp. Outside Sharp, the flagged commercial rates are at two Prospect hospitals (Southern California Hospital at Hollywood, Foothill Regional) and French Hospital, for example colonoscopy at $17–$21 and cataract surgery at $42–$53. These look like component or professional-scale amounts rather than facility prices.
+
+**Not fixed by the rule.** On the two lab tests the median is only $10–$14, so 1/50 of it is $0.20–$0.28 and Sharp's $1.00–$1.15 values pass. After the amendment these Sharp hospital-service medians are still implausible:
+
+| Hospital | Service | Median after amendment | Rates |
+| --- | --- | ---: | ---: |
+| Sharp Coronado | CBC (85025) | $1.07 | 2 |
+| Sharp Coronado | CMP (80053) | $5.79 | 2 |
+| Sharp Coronado | MRI knee (73721) | $9.18 | 2 |
+| Sharp Chula Vista | CBC (85025) | $1.15 | 3 |
+| Sharp Chula Vista | CMP (80053) | $1.07 | 2 |
+| Sharp Chula Vista | MRI knee, inpatient (73721) | $31,170.74 | 1 |
+| Sharp Memorial | CBC (85025) | $1.07 | 2 |
+| Grossmont | CBC (85025) | $304.79 | 1 |
+| Grossmont | CMP (80053) | $313.52 | 2 |
+
+In the primary sample Sharp contributes 13 hospital-service rows (Grossmont 5, Chula Vista 4, Coronado 3, Memorial 1).
 
 ## Bed counts (`int_hospital_beds`)
 

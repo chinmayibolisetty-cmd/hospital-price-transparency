@@ -1,6 +1,6 @@
 # Analysis plan
 
-**Status: approved as final on 2026-12-17 and tagged `preregistration-v1`. No models have been fit on the real star ratings.** Any later change is a new decision log entry and a new tag. Counts come from the dbt build of 2026-12-17 (`int_hospital_service_commercial`, `int_hospital_covariates`). Commercial includes Exchange/individual plans. Section 12 lists every pre-specified model and check. Rates are negotiated facility rates, not what a patient pays.
+**Status: approved as final on 2026-12-17 (`preregistration-v1`), amended on 2026-12-17 (`preregistration-v2`, section 13). No models have been fit on the real star ratings.** Any later change is a new decision log entry and a new tag. Counts come from the dbt build of 2026-12-17 (`int_hospital_service_commercial`, `int_hospital_covariates`). Commercial includes Exchange/individual plans. Section 12 lists every pre-specified model and check. Rates are negotiated facility rates, not what a patient pays.
 
 ## 1. Research questions and hypotheses
 
@@ -25,50 +25,51 @@ RQ4 (LLM standardization) has its own plan and is not covered here.
 
 | Step | Hospital × service rows | Hospitals (CCNs) |
 | --- | ---: | ---: |
-| Acute care, 10 services, comparable rates (all payers) | 1,828 | 212 |
-| … with at least one comparable commercial rate (Exchange included) | 1,753 | 211 |
-| … and an overall star rating (**primary model sample**) | 1,707 | 204 |
-| … and at least 5 services (**price index sample**, 6.3 and 6.5) | – | 192 |
+| Acute care, 10 services, comparable rates (all payers) | 1,816 | 212 |
+| … with at least one comparable commercial rate (Exchange included) | 1,743 | 211 |
+| … and an overall star rating (**primary model sample**) | 1,697 | 204 |
+| … and at least 5 services (**price index sample**, 6.3 and 6.5) | – | 190 |
 | Critical access with a commercial rate (described separately) | 150 | 23 |
 | … and a star rating (sensitivity check) | 57 | 9 |
 
 Joining beds, county income, DSH, RUCA and health system loses no hospital (section 11).
 
-Commercial services per hospital in the primary sample: 10 services: 59; 9: 67; 8: 30; 7: 22; 6: 13; 5: 1; 4: 4; 3: 5; 2: 3. Sixteen of the 204 hospitals pool more than one price list.
+Commercial services per hospital in the primary sample: 10 services: 59; 9: 67; 8: 29; 7: 22; 6: 11; 5: 2; 4: 5; 3: 5; 2: 3; 1: 1. Sixteen of the 204 hospitals pool more than one price list.
 
 ## 3. Price measure
 
 **Primary: the median comparable commercial rate** (`line_of_business` in `Commercial`, `Exchange/individual`) for each hospital and service, on the natural log scale.
-- *Why commercial only:* Medicare, Medicare Advantage and Medi-Cal rates are largely set by government formulas, so mixing them in would measure a hospital's payer mix as much as its pricing. Commercial rates are negotiated, which is where price differences between hospitals are expected to show. Of 93,672 comparable rows, 43,328 are commercial (38,895 group plus 4,433 Exchange).
+- *Why commercial only:* Medicare, Medicare Advantage and Medi-Cal rates are largely set by government formulas, so mixing them in would measure a hospital's payer mix as much as its pricing. Commercial rates are negotiated, which is where price differences between hospitals are expected to show. Of 93,549 comparable rows, 43,259 are commercial (38,833 group plus 4,426 Exchange).
 - *Why the median:* payer rates within a hospital are skewed, and a few high contracts would move a mean.
 - *Why the log:* prices are right-skewed and services differ in scale by three orders of magnitude. On the log scale a coefficient is a percentage difference, exp(β) − 1, which is comparable across services.
 - **All payers** (every comparable rate) is a sensitivity check.
-- **"Commercial" includes Exchange/individual plans** (`line_of_business` in `Commercial`, `Exchange/individual`; decided 2026-12-16). *Why:* Exchange plans are commercial insurers' products with rates negotiated the same way, not set by a government formula. They add 4,433 comparable rates to the 38,895 group commercial rates (43,328 in all).
+- **Comparable rates exclude rates under 1/50 of the median** for the same service and setting (`is_under_50th_median`; amendment v2, section 13). This mirrors the existing rule that excludes rates over 50 times the median. S13 keeps these rates.
+- **"Commercial" includes Exchange/individual plans** (`line_of_business` in `Commercial`, `Exchange/individual`; decided 2026-12-16). *Why:* Exchange plans are commercial insurers' products with rates negotiated the same way, not set by a government formula. They add 4,426 comparable rates to the 38,833 group commercial rates (43,259 in all, counted after amendment v2).
   - *Check:* a sensitivity check excludes them (section 8).
   - *Reported:* each hospital's exchange share (Exchange/individual rates ÷ all commercial rates, per hospital and overall), so a reader can see where Exchange plans carry weight in a median.
-  - *Measured:* Exchange plans are 10.5% of commercial rates in the primary sample. The median hospital share is 3%, 87 hospitals list none, the 90th percentile is 27% and the highest is 71%. Exchange plans add 3 hospital-service rows that have only Exchange rates.
+  - *Measured:* Exchange plans are 10.5% of commercial rates in the primary sample. The median hospital share is 3%, 88 hospitals list none, the 90th percentile is 28% and the highest is 71%. Exchange plans add 2 hospital-service rows that have only Exchange rates.
 
 **Commercial coverage by service (acute care hospitals):**
 
 | Service | Code | Hospitals, all payers | Hospitals with commercial | Commercial rates / all rates |
 | --- | --- | ---: | ---: | ---: |
 | Complete blood count | CPT 85025 | 210 | 205 | 4,186 / 9,351 |
-| Comprehensive metabolic panel | CPT 80053 | 208 | 203 | 4,313 / 9,651 |
-| MRI brain | CPT 70553 | 208 | 198 | 4,457 / 8,802 |
-| CT abdomen and pelvis | CPT 74177 | 210 | 197 | 3,706 / 7,716 |
-| MRI knee | CPT 73721 | 184 | 173 | 5,887 / 12,543 |
-| Screening mammogram | CPT 77067 | 184 | 171 | 6,338 / 13,030 |
-| Diagnostic colonoscopy | CPT 45378 | 173 | 169 | 2,588 / 5,812 |
+| Comprehensive metabolic panel | CPT 80053 | 208 | 203 | 4,312 / 9,650 |
+| MRI brain | CPT 70553 | 205 | 195 | 4,452 / 8,791 |
+| CT abdomen and pelvis | CPT 74177 | 206 | 195 | 3,703 / 7,705 |
+| MRI knee | CPT 73721 | 183 | 173 | 5,877 / 12,527 |
+| Screening mammogram | CPT 77067 | 182 | 170 | 6,335 / 13,023 |
+| Diagnostic colonoscopy | CPT 45378 | 171 | 165 | 2,560 / 5,775 |
 | Knee arthroscopy | CPT 29881 | 160 | 156 | 2,159 / 4,291 |
 | Hip or knee replacement | MS-DRG 470 | 155 | 149 | 1,490 / 3,430 |
-| Cataract removal | CPT 66984 | 136 | 132 | 1,791 / 3,580 |
+| Cataract removal | CPT 66984 | 136 | 132 | 1,782 / 3,562 |
 
 The final report shows this table again, including the critical access hospitals.
 
 **Hospital price index** (one value per hospital, for 6.3, 6.5 and the high-quality, low-price list):
 1. Within each service, standardize log hospital medians: z = (log median − service mean) / service SD, across hospitals in the sample. *Why:* services differ both in price level and in spread, and without standardization the services with the widest spread would dominate the index.
 2. Index = mean of a hospital's z-scores across the services it has.
-3. A hospital needs **at least 5 of the 10 services** to get an index. *Why:* with fewer services the index rests on a handful of codes. This removes 12 of the 204 hospitals.
+3. A hospital needs **at least 5 of the 10 services** to get an index. *Why:* with fewer services the index rests on a handful of codes. This removes 14 of the 204 hospitals.
 4. **95% confidence interval for each hospital's index** from a bootstrap with 2,000 replicates. Each replicate resamples the commercial rates within every hospital and service, recomputes the medians, re-standardizes within service and recomputes the index. The 2.5th and 97.5th percentiles form the interval.
    - *Why:* a hospital's index rests on a limited number of payer rates, and the interval shows how much it could move.
    - *Limit:* a hospital-service with a single commercial rate contributes no resampling variation, so the number of rates is shown beside each interval.
@@ -146,7 +147,7 @@ County HHI uses counties as markets. *Limit:* counties are a rough market defini
 
 ### 6.1 Primary: linear mixed-effects model (RQ2)
 
-Sample: acute care hospitals, commercial rates (Exchange included), 10 services: 1,707 rows from 204 hospitals in 62 system clusters. No hospital is lost in the covariate joins.
+Sample: acute care hospitals, commercial rates (Exchange included), 10 services: 1,697 rows from 204 hospitals in 62 system clusters. No hospital is lost in the covariate joins.
 
 ```
 log(commercial_price_hs) = β0 + β1·stars_h + β2·ownership_h + β3·log(beds_h)
@@ -185,7 +186,7 @@ This descriptive model is the one exception to the hospital × service unit: it 
 
 ### 6.5 Hospital traits and the high-quality, low-price list (RQ3)
 
-- `price_index ~ stars + ownership + log(beds) + log(county_income) + county_HHI`, fit by OLS on the 192 hospitals in the price index sample, with standard errors clustered by system cluster. Partial R² is reported for each block:
+- `price_index ~ stars + ownership + log(beds) + log(county_income) + county_HHI`, fit by OLS on the 190 hospitals in the price index sample, with standard errors clustered by system cluster. Partial R² is reported for each block:
 
   | Block | Variables |
   | --- | --- |
@@ -232,9 +233,10 @@ Each check reruns 6.1 unless noted and reports β_stars with its CI and the samp
 | Stars as categories | 5 levels, 3 stars as reference | Tests whether the relationship is non-linear |
 | Service fixed effects | Replace the service random intercept | Only 10 service levels |
 | IPPS bed count | log(IPPS beds) instead of log(POS certified beds), acute care only | POS and IPPS bed counts differ by more than 20% for 106 of 273 hospitals |
-| **Kaiser excluded** | Drop all 32 Kaiser Permanente hospitals (172 hospitals, 1,419 rows remain) | Kaiser is 16% of the sample and also an insurer, so its commercial rates may differ in kind from other systems'. Kaiser stays in the primary model; this check is reported next to it (decided 2026-12-17). |
+| **Kaiser excluded** | Drop all 32 Kaiser Permanente hospitals (172 hospitals, 1,409 rows remain) | Kaiser is 16% of the sample and also an insurer, so its commercial rates may differ in kind from other systems'. Kaiser stays in the primary model; this check is reported next to it (decided 2026-12-17). |
 | Cluster-robust SEs | OLS with SEs clustered by system (6.1) | No assumption about the shape of the random effects |
 | Index with 8+ services | Restrict 6.3 and 6.5 | Basket composition |
+| **Low rates kept (S13)** | Keep rates under 1/50 of the service median (the amendment v2 rule switched off) | Shows the new lower bound does not drive the result (amendment v2, section 13) |
 
 *Implementation:* `int_hospital_service_commercial` gives the primary measure and the group-only median for the Exchange check. All payers comes from `hospital_service_prices`. The flag-based checks (stale files, unknown billing class) still need medians rebuilt from `stg_prices` with those options, in one Python function with a pytest for each option.
 
@@ -270,18 +272,18 @@ Each check reruns 6.1 unless noted and reports β_stars with its CI and the samp
    | Rural | USDA 2020 RUCA codes by ZIP | 41,146 ZIP codes |
    | Health systems | AHRQ Compendium 2023 hospital linkage file | Downloaded by hand (the AHRQ site blocks scripts); 6,800 hospitals; system assignments as of 2023 |
 
-3. **Sample after the joins (dbt, 2026-12-17), acute care, 10 services:**
+3. **Sample after the joins (dbt, 2026-12-17, after amendment v2), acute care, 10 services:**
 
    | Step | Hospital × service rows | Hospitals |
    | --- | ---: | ---: |
-   | Commercial rate (Exchange included) | 1,753 | 211 |
-   | … and a star rating | 1,707 | 204 |
-   | … and POS certified beds | 1,707 | 204 |
-   | … and county income | 1,707 | 204 |
+   | Commercial rate (Exchange included) | 1,743 | 211 |
+   | … and a star rating | 1,697 | 204 |
+   | … and POS certified beds | 1,697 | 204 |
+   | … and county income | 1,697 | 204 |
 
    - **No hospitals lost:** none of the 204 is missing beds, county income, DSH, RUCA or a system cluster.
    - **Subgroups:** 50 are safety-net and 14 are rural.
-   - **Price index:** 192 hospitals have 5 or more services.
+   - **Price index:** 190 hospitals have 5 or more services (155 have 8 or more).
 
 4. **System coverage (primary sample, 204 hospitals), reviewed 2026-12-17:**
 
@@ -301,7 +303,7 @@ Each check reruns 6.1 unless noted and reports β_stars with its CI and the samp
 
 ## 12. Pre-specified analyses (summary for approval)
 
-Every model and check that will be run. Nothing outside this table is fit without a new decision log entry. "Primary sample" = 204 acute care hospitals, 1,707 hospital × service rows, 62 system clusters.
+Every model and check that will be run. Nothing outside this table is fit without a new decision log entry. "Primary sample" = 204 acute care hospitals, 1,697 hospital × service rows, 62 system clusters (after amendment v2).
 
 | # | Analysis | Role | Sample | Specification | Reported | Multiplicity |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -309,12 +311,12 @@ Every model and check that will be run. Nothing outside this table is fit withou
 | 6.6 | Safety-net interaction | Secondary, pre-specified | Primary sample | 6.1 + safety_net + stars × safety_net | β_stars for safety-net and other hospitals (CI from coefficient covariance); interaction with CI | Labeled secondary; uncorrected p-value |
 | 6.1b | Cluster-robust OLS | Robustness | Primary sample | Same covariates, service fixed effects, SEs clustered by system cluster | β_stars with CI next to 6.1 | – |
 | 6.2 | Per-service OLS (×10) | Robustness (consistency) | One row per hospital per service | log commercial median ~ stars + ownership + log beds + log county income; SEs clustered by system cluster | 10 β_stars with CIs | Holm across 10 |
-| 6.3 | Quantile regression | Robustness | Price index sample (192) | price index ~ stars + ownership + log beds + log county income at τ = 0.25, 0.50, 0.75 | β_stars per τ; cluster bootstrap (2,000) | – |
+| 6.3 | Quantile regression | Robustness | Price index sample (190) | price index ~ stars + ownership + log beds + log county income at τ = 0.25, 0.50, 0.75 | β_stars per τ; cluster bootstrap (2,000) | – |
 | 6.4 | Variance decomposition | Descriptive (RQ1) | All commercial comparable rates, acute care | Per service: log rate with crossed hospital and payer intercepts | Variance shares; spread of hospital medians (p10, p50, p90, p90/p10) | No p-values |
-| 6.5 | Price index OLS + partial R² | RQ3 | Price index sample (192) | price index ~ stars + ownership + log beds + log county income + county HHI; SEs clustered by system cluster | Partial R² by block (quality, ownership, size, market) | – |
+| 6.5 | Price index OLS + partial R² | RQ3 | Price index sample (190) | price index ~ stars + ownership + log beds + log county income + county HHI; SEs clustered by system cluster | Partial R² by block (quality, ownership, size, market) | – |
 | 6.5b | High quality, low price list | Descriptive (RQ3) | Price index sample | 4–5 stars and index below the median | Stars, index with bootstrap CI ("uncertain" if CI crosses median), services, rates, payers, system, safety-net and rural flags; sorted by name or region | – |
 | S1 | All payers | Sensitivity of 6.1 | Acute care with a rating | Median of all comparable rates | β_stars, CI, n | – |
-| S2 | Exchange plans excluded | Sensitivity of 6.1 | 1,704 rows, 204 hospitals | Group Commercial only | β_stars, CI, n | – |
+| S2 | Exchange plans excluded | Sensitivity of 6.1 | 1,695 rows, 204 hospitals | Group Commercial only | β_stars, CI, n | – |
 | S3 | Critical access added | Sensitivity of 6.1 | + 9 rated critical access hospitals | Type indicator added | β_stars, CI, n | – |
 | S4 | Stale files included | Sensitivity of 6.1 | Primary + 410 stale rates | Medians rebuilt with stale files | β_stars, CI, n | – |
 | S5 | Unknown billing class excluded | Sensitivity of 6.1 | Primary minus those rows | Medians rebuilt | β_stars, CI, n, hospitals lost | – |
@@ -322,11 +324,21 @@ Every model and check that will be run. Nothing outside this table is fit withou
 | S7 | Stars as categories | Sensitivity of 6.1 | Primary sample | 5 levels, 3 stars as reference | 4 contrasts with CIs | – |
 | S8 | Service fixed effects | Sensitivity of 6.1 | Primary sample | Service fixed instead of random | β_stars, CI | – |
 | S9 | IPPS bed count | Sensitivity of 6.1 | Primary sample | log(IPPS beds) instead of log(POS beds) | β_stars, CI, n | – |
-| S10 | **Kaiser excluded** | Sensitivity of 6.1, shown next to the primary result | 172 hospitals, 1,419 rows | All 32 Kaiser hospitals dropped | β_stars, CI, n | – |
+| S10 | **Kaiser excluded** | Sensitivity of 6.1, shown next to the primary result | 172 hospitals, 1,409 rows | All 32 Kaiser hospitals dropped | β_stars, CI, n | – |
 | S11 | Leave out largest clusters | Diagnostic for 6.1 | Primary sample | Refit without each of the 5 largest clusters in turn | β_stars range | – |
-| S12 | Index with 8+ services | Sensitivity of 6.3 and 6.5 | Price index sample, 8+ services | Same models | β_stars (6.3), partial R² (6.5) | – |
+| S12 | Index with 8+ services | Sensitivity of 6.3 and 6.5 | Price index sample, 8+ services (155) | Same models | β_stars (6.3), partial R² (6.5) | – |
+| S13 | Low rates kept | Sensitivity of 6.1 (amendment v2) | Primary sample with rates under 1/50 of the median kept | Lower-bound rule switched off | β_stars, CI, n | – |
 | D1 | Safety-net comparison table | Descriptive | Primary sample (50 vs 154) | – | Price index with CI, stars, ownership, beds, coverage | – |
 | D2 | Rural hospital list | Descriptive only | 14 rural hospitals | Not a model term | Stars, index with CI, services, rates, system | – |
 | D3 | Critical access description | Descriptive | 23 with a commercial rate | – | Prices, ratings, coverage | – |
 | D4 | Coverage comparisons | Descriptive | Linked vs unlinked; rated vs unrated | – | Stars, type, ownership, price index | – |
 | D5 | Exchange share | Descriptive | Primary sample | – | Overall and per hospital | – |
+
+## 13. Amendment v2 (2026-12-17, tag `preregistration-v2`)
+
+**Decided after the shuffled-ratings dry run only, before any model was fit on the real star ratings.** The dry run gives no information about the stars–price relationship, because ratings were randomly permuted among hospitals of the same type.
+
+- **What changed:** comparable rates now exclude rates under 1/50 of the median for the same service and setting (`stg_prices.is_under_50th_median`), mirroring the existing over-50× rule. S13 refits 6.1 with these rates kept.
+- **Why:** the dry run showed three Sharp hospitals with the three lowest price indexes (−3.4 to −4.6 SD). Their commercial "rates" included values such as $1.00, $1.15 and $1.30 for MRI and colonoscopy, which are not prices (see `docs/data_quality.md`).
+- **Effect on the data:** 443 rates in 38 price lists are flagged, and 123 of them had been comparable. The primary sample goes from 1,707 to 1,697 rows, still 204 hospitals. The price index sample goes from 192 to 190.
+- **Known limit, recorded at the time of the amendment:** the rule does not catch Sharp's multiplier-like values on the two lab tests (CBC, CMP), where $1.00–$1.15 is above 1/50 of a $10–$14 median. Several Sharp hospital-service medians are still implausible after the amendment (`docs/data_quality.md`).

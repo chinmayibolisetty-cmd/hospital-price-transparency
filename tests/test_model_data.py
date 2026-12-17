@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 import model_data as md  # noqa: E402
 
 FLAGS = [
-    "is_missing_dollar", "is_under_1_dollar", "is_over_50x_median", "is_duplicate",
+    "is_missing_dollar", "is_under_1_dollar", "is_over_50x_median", "is_under_50th_median", "is_duplicate",
     "is_professional_revenue_code", "is_stale_file", "billing_class_unknown",
 ]
 
@@ -38,6 +38,7 @@ def rates() -> pd.DataFrame:
             rate(500, billing_class_unknown=True),
             rate(600, is_duplicate=True),
             rate(700, rate_basis="per_diem"),
+            rate(800, is_under_50th_median=True),
         ]
     )
 
@@ -50,6 +51,7 @@ def rates() -> pd.DataFrame:
         (md.MedianOptions("all"), [100, 200, 300, 500]),
         (md.MedianOptions("commercial", include_stale=True), [100, 200, 400, 500]),
         (md.MedianOptions("commercial", drop_unknown_billing=True), [100, 200]),
+        (md.MedianOptions("commercial", keep_low_rates=True), [100, 200, 500, 800]),
     ],
 )
 def test_comparable_mask_options(rates: pd.DataFrame, options: md.MedianOptions, expected: list[int]) -> None:
