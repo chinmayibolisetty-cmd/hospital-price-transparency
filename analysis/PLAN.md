@@ -1,6 +1,6 @@
 # Analysis plan
 
-**Status: final draft for approval, 2026-12-17. No models have been run.** Counts come from the dbt build of 2026-12-17 (`int_hospital_service_commercial`, `int_hospital_covariates`). Commercial includes Exchange/individual plans. Section 12 lists every pre-specified model and check. Rates are negotiated facility rates, not what a patient pays.
+**Status: approved as final on 2026-12-17 and tagged `preregistration-v1`. No models have been fit on the real star ratings.** Any later change is a new decision log entry and a new tag. Counts come from the dbt build of 2026-12-17 (`int_hospital_service_commercial`, `int_hospital_covariates`). Commercial includes Exchange/individual plans. Section 12 lists every pre-specified model and check. Rates are negotiated facility rates, not what a patient pays.
 
 ## 1. Research questions and hypotheses
 
