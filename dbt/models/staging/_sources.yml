@@ -16,6 +16,33 @@ sources:
         config:
           meta:
             external_location: "read_parquet('../data/raw/cms_hospital_general_information_{{ var('cms_date') }}.parquet')"
+      - name: pos_hospitals
+        description: Provider of Services file, California hospitals (category 01) only.
+        config:
+          meta:
+            external_location: "read_parquet('../data/raw/cms_pos_hospitals_ca_{{ var('pos_quarter') }}_{{ var('pos_date') }}.parquet')"
+      - name: ipps_impact
+        description: >
+          FY 2026 IPPS final rule impact file, all IPPS hospitals. Tab-separated, one title line
+          before the header. ignore_errors skips 2 Texas rows (CCN 670128, 670131) whose names
+          contain invalid UTF-8; assert_ipps_rows_complete checks no other row is lost.
+        config:
+          meta:
+            external_location: "read_csv('../data/raw/ipps_fy2026_impact_{{ var('ipps_date') }}/FY 2026 IPPS Final Rule Impact File.txt', delim='\\t', skip=1, header=true, all_varchar=true, ignore_errors=true)"
+  - name: census
+    tables:
+      - name: county_income
+        description: ACS 5-year median household income (B19013_001E), California counties.
+        config:
+          meta:
+            external_location: "read_parquet('../data/raw/census_acs5_{{ var('acs_year') }}_county_income_ca_{{ var('census_date') }}.parquet')"
+  - name: usda
+    tables:
+      - name: ruca_zip
+        description: USDA ERS 2020 rural-urban commuting area codes by ZIP code, all states.
+        config:
+          meta:
+            external_location: "read_csv('../data/raw/usda_ruca_2020_zip_{{ var('ruca_date') }}.csv', header=true, all_varchar=true)"
   - name: matching
     description: Output of analysis/match_facilities.py. Run it after the staging models.
     tables:

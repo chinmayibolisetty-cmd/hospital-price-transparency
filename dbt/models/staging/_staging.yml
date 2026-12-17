@@ -106,3 +106,35 @@ models:
                   - Rural Emergency Hospital
                   - Dedicated Cancer Care
                   - Long-term
+
+  - name: stg_pos_hospitals
+    description: One row per California hospital CCN in the CMS POS file, Q3 2026, active or not.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: is_active
+        data_tests: [not_null]
+      - name: certified_beds
+        description: Main bed count for size and county HHI.
+
+  - name: stg_ipps_impact
+    description: One row per IPPS hospital, all states, FY 2026 final rule. Source of DSH share.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: dsh_pct
+        description: Medicare DSH patient percentage as a fraction.
+
+  - name: stg_census_county_income
+    description: One row per California county. ACS 5-year median household income.
+    columns:
+      - name: county_fips
+        data_tests: [unique, not_null]
+      - name: median_household_income
+        data_tests: [not_null]
+
+  - name: stg_ruca_zip
+    description: One row per ZIP code, USDA 2020 RUCA codes.
+    columns:
+      - name: zip5
+        data_tests: [unique, not_null]

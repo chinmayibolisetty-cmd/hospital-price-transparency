@@ -43,7 +43,10 @@ Commercial services per hospital in the primary sample: 10 services: 57; 9: 69; 
 - *Why the median:* payer rates within a hospital are skewed, and a few high contracts would move a mean.
 - *Why the log:* prices are right-skewed and services differ in scale by three orders of magnitude. On the log scale a coefficient is a percentage difference, exp(β) − 1, which is comparable across services.
 - **All payers** (every comparable rate) is a sensitivity check.
-- "Commercial" excludes Exchange/individual plans, which are a separate line of business in `stg_prices`.
+- **"Commercial" includes Exchange/individual plans** (`line_of_business` in `Commercial`, `Exchange/individual`; decided 2026-12-16). *Why:* Exchange plans are commercial insurers' products with rates negotiated the same way, not set by a government formula. They add 4,433 comparable rates to the 38,895 group commercial rates (43,328 in all).
+  - *Check:* a sensitivity check excludes them (section 8).
+  - *Reported:* each hospital's exchange share (Exchange/individual rates ÷ all commercial rates, per hospital and overall), so a reader can see where Exchange plans carry weight in a median.
+  - *To refresh:* the sample counts and the coverage table in sections 2–4 were computed before this decision, with group commercial only. They are recomputed in the next dbt build.
 
 **Commercial coverage by service (acute care hospitals):**
 
@@ -92,12 +95,20 @@ The CMS overall hospital star rating (1–5) comes from Hospital General Informa
 | Variable | Source | Coding | Why |
 | --- | --- | --- | --- |
 | Ownership | CMS General Information | Nonprofit (private, church, other); for-profit (proprietary, physician); government (district, local, state, federal) | Several CMS categories have only 1 hospital |
-| Beds | CMS Provider of Services (POS) file, by CCN | log(beds) | Size effects are proportional, and a few large hospitals would otherwise have high leverage |
-| County income | ACS 5-year, county median household income, joined on the CMS county | log(income) | Proxy for local commercial demand and costs |
+| Beds | **CMS Provider of Services (POS) file, Q3 2026, certified beds**, by CCN (main count). IPPS FY 2026 impact file beds as a cross-check. | log(beds) | Size effects are proportional, and a few large hospitals would otherwise have high leverage. POS covers every hospital, including critical access, so one source serves both size and county HHI. |
+| County income | ACS 5-year **2020–2024** (2021–2025 was not on the Census API on 2026-12-17), county median household income, joined on county FIPS | log(income) | Proxy for local commercial demand and costs |
 | County concentration (HHI) | POS beds and AHRQ systems for all California acute care and critical access hospitals, linked or not | HHI = Σ (system share of county beds)² × 10,000. Hospitals in the same system are combined before squaring. | Market power is the standard explanation for commercial price differences. Systems, not single hospitals, negotiate contracts. All hospitals in a county count, not just those with prices. Bed shares are used because POS has beds for every hospital, while patient volumes are not public at this level. |
-| Health system | AHRQ Compendium of U.S. Health Systems, hospital linkage file, by CCN | System ID; a hospital not in a system is its own cluster | Hospitals in a system often share contracts and prices, so their prices are not independent |
-| Safety-net | IPPS FY 2026 impact file (DSH share), top quartile | Subgroup | CLAUDE.md requires reporting these hospitals separately |
-| Rural | USDA RUCA codes by ZIP | Subgroup | Same rule; RUCA is used instead of critical access status as a rural proxy |
+| Health system | AHRQ Compendium of U.S. Health Systems, 2023 hospital linkage file, by CCN. **System assignments are as of 2023.** | System ID; a hospital not in a system is its own cluster | Hospitals in a system often share contracts and prices, so their prices are not independent |
+| Safety-net | IPPS FY 2026 impact file (DSH patient percentage), top quartile | Subgroup. **DSH comes from IPPS, so it covers acute care hospitals only**; critical access and other non-IPPS hospitals have no value and are not classified. | CLAUDE.md requires reporting these hospitals separately |
+| Rural | USDA 2020 RUCA codes by ZIP | Subgroup | Same rule; RUCA is used instead of critical access status as a rural proxy |
+
+**HHI choices (decided 2026-12-16):**
+- **System level, not hospital level.** Beds are summed within an AHRQ system in each county before squaring. *Why:* systems negotiate commercial contracts for all their hospitals. A hospital-level HHI would make a county with three hospitals from one system look competitive.
+- **Every hospital counts, including those without price data.** All California acute care and critical access hospitals in POS go into the county shares, whether or not they are linked to a price file. *Why:* market power depends on every competitor in the county. Leaving out the 65 unlinked hospitals (23 of them Sutter) would overstate concentration wherever they operate.
+
+**Bed count cross-check (dbt `int_hospital_beds`, 2026-12-17):** of 273 acute care hospitals with both counts, 106 (39%) differ by more than 20% of the POS count: IPPS is lower for 76 and higher for 30, and 26 differ by more than 50%. The median IPPS/POS ratio is 0.94, and the correlation of the log counts is 0.91, so the two sources rank hospitals by size much the same way. *Likely reasons:* POS certifies beds at the last survey, while IPPS takes beds available in the cost report year, which can leave out units that are not paid under IPPS. Some CCNs cover several campuses. *Use:* POS stays the main count. A sensitivity check refits 6.1 with log(IPPS beds) for acute care hospitals, and the hospitals that differ are listed in `docs/data_quality.md`. Four acute care CCNs are no longer active in POS: three UCI Health hospitals and Stanislaus Surgical Hospital. They keep their POS beds and are flagged.
+
+**Safety-net scope:** DSH comes from the IPPS impact file, so only IPPS (acute care) hospitals get a safety-net flag, with the top quartile computed among California acute care hospitals. Critical access hospitals are reported separately anyway (section 2) and are not called safety-net or not.
 
 County HHI uses counties as markets. *Limit:* counties are a rough market definition, large in Southern California and small in the Bay Area. HHI is reported but not tuned to any alternative market definition.
 
@@ -172,12 +183,14 @@ Each check reruns 6.1 and reports β_stars with its CI and the sample size next 
 | Check | Change from the main analysis | Why |
 | --- | --- | --- |
 | All payers | Median of all comparable rates instead of commercial only | Shows whether the commercial restriction drives the result |
+| Exchange plans excluded | Commercial = group `Commercial` only, without `Exchange/individual` | Exchange rates may differ in level from group plans, and hospitals differ in how many they list |
 | Critical access added | Add critical access hospitals with a type indicator | Primary model is acute care only |
 | Stale files included | Add back the rates excluded by `is_stale_file` (410 rows, 3 price lists) | Shows the 12-month staleness rule does not drive the result |
 | Unknown billing class excluded | Drop rows with `billing_class_unknown` (180,225 rows, 180 price lists) | Some of these may be physician fees. This could remove many hospitals, so sample loss is reported. |
 | Single price lists only | Drop the 16 CCNs in the primary sample that pool more than one price list | Pooling could mix campuses with different prices |
 | Stars as categories | 5 levels, 3 stars as reference | Tests whether the relationship is non-linear |
 | Service fixed effects | Replace the service random intercept | Only 10 service levels |
+| IPPS bed count | log(IPPS beds) instead of log(POS certified beds), acute care only | POS and IPPS bed counts differ by more than 20% for 106 of 273 hospitals |
 | Cluster-robust SEs | OLS with SEs clustered by system (6.1) | No assumption about the shape of the random effects |
 | Index with 8+ services | Restrict 6.3 and 6.5 | Basket composition |
 
@@ -197,7 +210,7 @@ Each check reruns 6.1 and reports β_stars with its CI and the sample size next 
 - **Not patient cost.** These are negotiated facility rates, not anyone's out-of-pocket cost.
 - **No volume weights.** A hospital's median treats a rarely used plan the same as its largest contract, because the files have no claims volume.
 - **Stars are hospital-wide.** They do not measure the quality of a specific service such as a knee MRI.
-- **System membership may be out of date.** The AHRQ Compendium predates the 2026 price files, and recent mergers or exits are not reflected.
+- **System membership is as of 2023.** The AHRQ Compendium (2023 hospital linkage file) predates the 2024–2026 price files, so mergers, acquisitions and exits since 2023 are not reflected. This affects the system random intercept, the system-clustered standard errors and county HHI.
 - **County HHI is approximate.** Counties are a rough market definition, and beds stand in for volume.
 - **Gaps in coverage.** Missing Sutter hospitals mean Northern California nonprofits are under-represented, and critical access results are descriptive only.
 - **One state and one snapshot:** price files are dated mid-2024 to 2026 and the CMS file 2026-12-15. County income is an area measure, not the income of a hospital's patients.
@@ -205,14 +218,14 @@ Each check reruns 6.1 and reports β_stars with its CI and the sample size next 
 ## 11. Status before any model runs
 
 1. **Package:** statsmodels, approved 2026-12-16.
-2. **Downloads, approved 2026-12-16; each command is shown before it runs:**
+2. **Downloads, approved 2026-12-16 and run 2026-12-17** (each recorded in `data/MANIFEST.md`):
 
-   | Data | Source | Notes |
+   | Data | Source | Status |
    | --- | --- | --- |
-   | Beds | CMS Provider of Services file | Filtered to California hospitals before saving |
-   | County income | ACS 5-year | Needs a free Census API key |
-   | Safety-net | IPPS FY 2026 impact file | |
-   | Rural | USDA RUCA codes by ZIP | |
-   | Health systems | AHRQ Compendium hospital linkage file | |
+   | Beds | CMS Provider of Services file, Q3 2026 | Streamed and filtered to 972 California hospital records; 377 of 378 California CMS hospitals found |
+   | County income | ACS 5-year 2020–2024 | 58 counties, none missing |
+   | Safety-net | IPPS FY 2026 impact file | 3,103 hospitals, 278 in California |
+   | Rural | USDA 2020 RUCA codes by ZIP | 41,146 ZIP codes |
+   | Health systems | AHRQ Compendium 2023 hospital linkage file | Downloaded by hand (the AHRQ site blocks scripts); system assignments as of 2023. Waiting for the file. |
 
 3. **Next:** dbt models for the commercial price measure, beds, HHI, systems, income and subgroups, with tests. Then the sample counts after the joins are reviewed before any model is fit.

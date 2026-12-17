@@ -30,3 +30,24 @@ models:
         data_tests: [not_null]
       - name: is_usable
         data_tests: [not_null]
+
+  - name: int_hospital_beds
+    description: >
+      One row per California CMS hospital. beds = POS certified beds (main count); IPPS
+      beds are a cross-check, and gaps over 20% of the POS count are flagged.
+    columns:
+      - name: ccn
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_cms_hospitals'), field: ccn}
+      - name: in_pos
+        data_tests: [not_null]
+      - name: in_ipps
+        data_tests: [not_null]
+      - name: beds
+        description: POS certified beds; null when missing or zero.
+      - name: beds_differ_over_20pct
+        description: Both counts present and IPPS differs from POS by more than 20% of POS.
+        data_tests: [not_null]
