@@ -1,7 +1,7 @@
 models:
   - name: service_price_summary
     description: >
-      Per service: comparable rows, hospitals with comparable rates, and the 10th, 50th and
+      Per service: comparable rows, CMS hospitals (CCNs) with comparable rates, and the 10th, 50th and
       90th percentiles of hospital medians. Includes all services; in_quality_model says which
       belong in the quality analysis.
     config:
