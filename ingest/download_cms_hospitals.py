@@ -98,10 +98,12 @@ def sha256_of(path: Path) -> str:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def update_manifest(manifest: Path, csv_path: Path, rows: int, day: date) -> None:
-    """Add the CSV's manifest line, replacing any earlier line for the same file."""
+def update_manifest(
+    manifest: Path, csv_path: Path, rows: int, day: date, source: str = SOURCE
+) -> None:
+    """Add a file's manifest line, replacing any earlier line for the same file."""
     prefix = f"| {csv_path.name} |"
-    entry = f"{prefix} {SOURCE} | {day.isoformat()} | {rows} | {sha256_of(csv_path)} |"
+    entry = f"{prefix} {source} | {day.isoformat()} | {rows} | {sha256_of(csv_path)} |"
     lines = manifest.read_text(encoding="utf-8").rstrip().splitlines()
     kept = [line for line in lines if not line.startswith(prefix)]
     manifest.write_text("\n".join([*kept, entry]) + "\n", encoding="utf-8")

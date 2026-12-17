@@ -14,3 +14,7 @@ python-dotenv
 # matplotlib
 # plotly
 # anthropic
+
+# Step 6: matching price data to CMS hospitals
+openpyxl
+rapidfuzz

@@ -38,6 +38,8 @@ Flagged rows are kept. One row can have several flags.
 
 Most professional fee lines do not say `billing_class = 'professional'`, so the drop above misses them. Revenue codes 0960–0989 identify them. Before this flag, they were 29% of comparable rows, and half of all screening mammogram rows. Their medians are far lower: $51 vs $171 for mammograms and $89 vs $500 for knee MRIs. They come from 25 price lists, mostly the Adventist Health system.
 
+**Screening mammograms:** the flag removed about half of the comparable mammogram rows (14,095 of 28,310, or 50%) as likely physician fees, from 15 price lists. The flag is kept: with those rows included, the mammogram hospital median would understate the facility price.
+
 ### Methodology (`rate_basis`)
 
 | Rate basis | Rows |
