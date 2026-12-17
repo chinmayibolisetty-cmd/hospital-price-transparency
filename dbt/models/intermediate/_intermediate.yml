@@ -102,3 +102,18 @@ models:
           - not_null
           - accepted_values:
               arguments: {values: ['ahrq_system', 'corporate_parent', 'independent']}
+
+  - name: int_county_hhi
+    description: >
+      One row per California county with at least one acute care or critical access
+      hospital. HHI over system clusters, POS certified beds, all hospitals counted.
+    columns:
+      - name: county_fips
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_census_county_income'), field: county_fips}
+      - name: county_hhi
+        description: 0 to 10,000; 10,000 = one cluster has every bed in the county.
+        data_tests: [not_null]

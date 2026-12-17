@@ -11,7 +11,7 @@ python-dotenv
 # jupyter
 # scikit-learn
 statsmodels
-# matplotlib
+matplotlib  # approved 2026-12-17 for diagnostic plots
 # plotly
 # anthropic
 

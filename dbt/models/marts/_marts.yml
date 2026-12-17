@@ -29,3 +29,15 @@ models:
               arguments: {to: ref('services'), field: code}
       - name: n_price_lists
         data_tests: [not_null]
+
+  - name: analysis_hospitals
+    description: >
+      One row per California CMS hospital with every hospital-level model variable and
+      county HHI. Input to analysis/run_models.py.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: system_cluster_id
+        data_tests: [not_null]
+      - name: is_kaiser
+        data_tests: [not_null]
