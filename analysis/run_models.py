@@ -375,7 +375,9 @@ def run_info(args: argparse.Namespace, started: float, estimates: pd.DataFrame) 
         "plots": not args.no_plots,
         "git_commit": git("rev-parse", "HEAD"),
         "git_dirty": bool(git("status", "--porcelain")),
-        "preregistration_tag_commit": git("rev-list", "-n", "1", "preregistration-v1"),
+        "preregistration_tags": {
+            tag: git("rev-list", "-n", "1", tag) for tag in git("tag", "--list", "preregistration-*").split()
+        },
         "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "runtime_seconds": round(time.time() - started, 1),
         "n_estimates": len(estimates),
