@@ -1,0 +1,98 @@
+models:
+  - name: stg_prices
+    description: One row per published rate. Negotiated facility rates, not a patient's cost.
+    columns:
+      - name: price_row_id
+        data_tests: [unique, not_null]
+      - name: price_list_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_facilities'), field: price_list_id}
+      - name: facility_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_facilities'), field: facility_id}
+      - name: code
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['70553', '73721', '74177', '77067', '80053', '85025', '45378',
+                         '66984', '29881', '59400', '59510', '470', '99204']
+      - name: code_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['CPT', 'MS-DRG']}
+      - name: setting
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['inpatient', 'outpatient', 'both']}
+      - name: billing_class
+        description: Null when the hospital did not say; see billing_class_unknown.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['facility']}
+      - name: rate_basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fee_schedule', 'case_rate', 'per_diem', 'percent_of_charges', 'other', 'missing']
+      - name: is_stale_file
+        description: The file's date is more than 12 months before the crawl date.
+        data_tests: [not_null]
+      - name: is_over_50x_median
+        description: Over 50 times the median for the same service and setting. Not deleted.
+        data_tests: [not_null]
+      - name: is_comparable_dollar
+        description: >
+          Fee schedule or case rate with a dollar amount, and not under $1, over 50x the
+          median, a duplicate or from a stale file. Billing class may still be unknown.
+        data_tests: [not_null]
+
+  - name: stg_facilities
+    description: One row per current California facility.
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
+      - name: price_list_id
+        data_tests: [not_null]
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['CA']}
+      - name: is_stale_file
+        data_tests: [not_null]
+
+  - name: stg_cms_hospitals
+    description: One row per CMS hospital, all states.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests: [not_null]
+      - name: overall_rating
+        description: Null when CMS gives no rating.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+      - name: hospital_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Acute Care Hospitals
+                  - Critical Access Hospitals
+                  - Psychiatric
+                  - Childrens
+                  - Acute Care - Veterans Administration
+                  - Acute Care - Department of Defense
+                  - Rural Emergency Hospital
+                  - Dedicated Cancer Care
+                  - Long-term

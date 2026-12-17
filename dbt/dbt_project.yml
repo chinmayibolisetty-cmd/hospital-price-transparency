@@ -1,0 +1,22 @@
+name: hpt
+version: "1.0.0"
+profile: hpt
+model-paths: ["models"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+target-path: target
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Dates in the source file names. Change these after a new download.
+  trilliant_date: "2026-12-16"
+  cms_date: "2026-12-15"
+
+models:
+  hpt:
+    staging:
+      # Tables, not views: the sources use relative paths that only work from dbt/.
+      +materialized: table

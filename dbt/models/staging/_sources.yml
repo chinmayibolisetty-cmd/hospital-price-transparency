@@ -1,0 +1,18 @@
+sources:
+  - name: trilliant
+    description: Trilliant Health prices, filtered in Colab to 13 services at California hospitals.
+    tables:
+      - name: prices
+        config:
+          meta:
+            external_location: "read_parquet('../data/processed/trilliant_ca_prices_{{ var('trilliant_date') }}.parquet')"
+      - name: facilities
+        config:
+          meta:
+            external_location: "read_parquet('../data/processed/trilliant_ca_facilities_{{ var('trilliant_date') }}.parquet')"
+  - name: cms
+    tables:
+      - name: hospitals
+        config:
+          meta:
+            external_location: "read_parquet('../data/raw/cms_hospital_general_information_{{ var('cms_date') }}.parquet')"

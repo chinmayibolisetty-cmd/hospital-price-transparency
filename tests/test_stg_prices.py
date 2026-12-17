@@ -1,0 +1,90 @@
+"""Test the rules in dbt/models/staging/stg_prices.sql on made-up rows."""
+
+from pathlib import Path
+
+import duckdb
+import pytest
+from jinja2 import Template
+
+MODEL = Path(__file__).resolve().parents[1] / "dbt/models/staging/stg_prices.sql"
+EXTRA_TEXT = (
+    "service code_type payer_name_raw payer_parent payer_kind line_of_business plan_name "
+    "standard_charge_algorithm description all_codes additional_generic_notes "
+    "additional_payer_notes normalization_notes price_list_id internal_id"
+).split()
+EXTRA_NUMBERS = (
+    "standard_charge_percentage estimated_amount gross_charge discounted_cash "
+    "min_negotiated max_negotiated"
+).split()
+
+# payer_name labels each case: setting, billing class, methodology, dollars, file date.
+ROWS = """
+    ('normal',       'outpatient', 'facility',     'fee schedule', 100,   '2026-04-01'),
+    ('twin',         'outpatient', 'facility',     'case rate',    100,   '2026-04-01'),
+    ('twin',         'outpatient', 'facility',     'case rate',    100,   '2026-04-01'),
+    ('unknown',      'outpatient', NULL,           'fee schedule', 100,   '2026-04-01'),
+    ('physician',    'outpatient', 'professional', 'fee schedule', 100,   '2026-04-01'),
+    ('exactly_50x',  'outpatient', 'facility',     'fee schedule', 5000,  '2026-04-01'),
+    ('over_50x',     'outpatient', 'facility',     'fee schedule', 5001,  '2026-04-01'),
+    ('high_setting', 'inpatient',  'facility',     'fee schedule', 5001,  '2026-04-01'),
+    ('penny',        'outpatient', 'facility',     'fee schedule', 0.01,  '2026-04-01'),
+    ('one_dollar',   'outpatient', 'facility',     'fee schedule', 1,     '2026-04-01'),
+    ('no_dollar',    'outpatient', 'facility',     'fee schedule', NULL,  '2026-04-01'),
+    ('percent',      'outpatient', 'facility',     'percent of total billed charges', 100, '2026-04-01'),
+    ('no_method',    'outpatient', 'facility',     NULL,           100,   '2026-04-01'),
+    ('12_months',    'outpatient', 'facility',     'fee schedule', 100,   '2025-10-02'),
+    ('stale',        'outpatient', 'facility',     'fee schedule', 100,   '2025-10-01')
+"""
+
+
+@pytest.fixture(scope="module")
+def con() -> duckdb.DuckDBPyConnection:
+    """Run the model's SQL against the rows above."""
+    con = duckdb.connect()
+    extra = "".join(f", NULL::VARCHAR AS {c}" for c in EXTRA_TEXT)
+    extra += "".join(f", NULL::DOUBLE AS {c}" for c in EXTRA_NUMBERS)
+    con.execute(
+        f"""CREATE TABLE raw_prices AS
+            SELECT payer_name, setting, billing_class, methodology,
+                   dollars::DOUBLE AS standard_charge_dollar, file_date::DATE AS mrf_effective_date,
+                   DATE '2026-10-02' AS crawl_date, '70553' AS code{extra}
+            FROM (VALUES {ROWS}) t(payer_name, setting, billing_class, methodology, dollars, file_date)"""
+    )
+    sql = Template(MODEL.read_text()).render(source=lambda *_: "raw_prices")
+    con.execute(f"CREATE TABLE stg_prices AS {sql}")
+    return con
+
+
+def payers(con: duckdb.DuckDBPyConnection, condition: str) -> list[str]:
+    """Return the sorted payer labels of the rows matching a condition."""
+    query = f"SELECT payer_name FROM stg_prices WHERE {condition} ORDER BY 1"
+    return [row[0] for row in con.execute(query).fetchall()]
+
+
+def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> None:
+    assert len(payers(con, "true")) == 14
+    assert "physician" not in payers(con, "true")
+
+
+@pytest.mark.parametrize(
+    ("flag", "expected"),
+    [
+        ("billing_class_unknown", ["unknown"]),
+        ("is_stale_file", ["stale"]),
+        ("is_missing_dollar", ["no_dollar"]),
+        ("is_under_1_dollar", ["penny"]),
+        ("is_over_50x_median", ["over_50x"]),
+        ("is_duplicate", ["twin"]),
+        ("rate_basis = 'missing'", ["no_method"]),
+        (
+            "is_comparable_dollar",
+            ["12_months", "exactly_50x", "high_setting", "normal", "one_dollar", "twin", "unknown"],
+        ),
+    ],
+)
+def test_flags(con: duckdb.DuckDBPyConnection, flag: str, expected: list[str]) -> None:
+    assert payers(con, flag) == expected
+
+
+def test_row_ids_are_unique(con: duckdb.DuckDBPyConnection) -> None:
+    assert con.execute("SELECT count(*) = count(DISTINCT price_row_id) FROM stg_prices").fetchone()[0]

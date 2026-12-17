@@ -1,0 +1,8 @@
+# Run dbt from the dbt/ folder. No secrets here.
+hpt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/processed/hpt.duckdb
+      threads: 4
