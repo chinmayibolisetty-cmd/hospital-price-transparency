@@ -58,10 +58,16 @@ models:
           Under 1/50 of the median for the same service and setting (plan amendment
           preregistration-v2). Not deleted.
         data_tests: [not_null]
+      - name: is_nondollar_price_list
+        description: >
+          The row's price list shows systematic non-dollar values: one value under $2 on 3+
+          services with gross charges over $100 (plan amendment preregistration-v3). Every
+          row of such a list is excluded from comparable rates. Not deleted.
+        data_tests: [not_null]
       - name: is_comparable_dollar
         description: >
           Fee schedule or case rate with a dollar amount, and not under $1, over 50x or under
-          1/50 of the median, a duplicate, a professional revenue code or from a stale file. Billing class
+          1/50 of the median, from a non-dollar price list, a duplicate, a professional revenue code or from a stale file. Billing class
           may still be unknown.
         data_tests: [not_null]
 

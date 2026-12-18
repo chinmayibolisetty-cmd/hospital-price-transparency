@@ -165,7 +165,7 @@ def index_analyses(index_data: pd.DataFrame, reps: int, seed: int, prefix: str) 
 def sensitivity_checks(
     medians: dict[str, pd.DataFrame], hospitals: pd.DataFrame, primary: pd.DataFrame
 ) -> list[mf.Estimate]:
-    """S1-S11 and S13: each refits 6.1 with one change (PLAN.md section 8)."""
+    """S1-S11, S13 and S14: each refits 6.1 with one change (PLAN.md section 8)."""
     out = []
     panel = lambda key, **kw: md.build_panel(medians[key], hospitals, **kw)  # noqa: E731
     out.append(stars_from_mixed(panel("all"), "S1", "All payers")[0])
@@ -183,6 +183,7 @@ def sensitivity_checks(
     out.append(stars_from_mixed(exclude_kaiser(primary), "S10", "Kaiser excluded")[0])
     out += leave_out_largest(primary)
     out.append(stars_from_mixed(panel("low_kept"), "S13", "Low rates kept (under 1/50 of median)")[0])
+    out.append(stars_from_mixed(panel("nondollar_kept"), "S14", "Non-dollar price lists kept (as in v2)")[0])
     return out
 
 
@@ -406,6 +407,7 @@ def main(argv: list[str] | None = None) -> None:
         "stale": md.MedianOptions("commercial", include_stale=True),
         "billing": md.MedianOptions("commercial", drop_unknown_billing=True),
         "low_kept": md.MedianOptions("commercial", keep_low_rates=True),
+        "nondollar_kept": md.MedianOptions("commercial", keep_nondollar_lists=True),
     }
     medians = {k: md.hospital_service_medians(rates, o) for k, o in options.items()}
     primary = md.build_panel(medians["primary"], hospitals)

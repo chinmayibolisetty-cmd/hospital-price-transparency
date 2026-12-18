@@ -51,6 +51,27 @@ flagged as (
         coalesce(regexp_matches(all_codes, 'RC:09[6-8][0-9]'), false)
             as is_professional_revenue_code
     from measured
+),
+
+-- Price lists whose dollar field shows systematic non-dollar values (plan amendment
+-- preregistration-v3, 2026-12-17): one dollar value under $2 recurs as a fee-schedule or
+-- case-rate amount on 3 or more distinct services that each have a gross charge over
+-- $100. No facility price for such a service is under $2, and the same tiny value on
+-- several unrelated services reads as a multiplier or percentage, not a price. The whole
+-- list is excluded because the problem is how the file uses the field, so values that
+-- pass the per-rate rules cannot be trusted either. Catches the same 4 lists (all Sharp)
+-- at 2, 3 or 4 services.
+nondollar_lists as (
+    select distinct price_list_id
+    from (
+        select price_list_id, standard_charge_dollar, count(distinct code) as n_services
+        from flagged
+        where rate_basis in ('fee_schedule', 'case_rate')
+          and standard_charge_dollar < 2
+          and gross_charge > 100
+        group by 1, 2
+    )
+    where n_services >= 3
 )
 
 select
@@ -96,6 +117,7 @@ select
     is_under_50th_median,
     is_duplicate,
     is_professional_revenue_code,
+    nd.price_list_id is not null as is_nondollar_price_list,
     -- Fixed prices for a whole service. Per diem is per day and percent of charges depends
     -- on the bill, so neither compares directly. Unknown billing class is still allowed:
     -- excluding it would remove most of the data.
@@ -106,8 +128,10 @@ select
         and not is_under_50th_median
         and not is_duplicate
         and not is_professional_revenue_code
-        and not is_stale_file as is_comparable_dollar
+        and not is_stale_file
+        and nd.price_list_id is null as is_comparable_dollar
 from flagged
+left join nondollar_lists as nd using (price_list_id)
 -- Codes are unique in the services seed, so joining on code alone is safe.
 left join (
     select code, code_billing_note, in_quality_model from {{ ref('services') }}

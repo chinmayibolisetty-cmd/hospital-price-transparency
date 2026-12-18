@@ -28,6 +28,7 @@ Flagged rows are kept. One row can have several flags.
 | `is_duplicate` | Extra copy of an identical row | 10,159 | 25 |
 | `is_over_50x_median` | Over 50 times the median for the same service and setting | 1,106 | 69 |
 | `is_under_50th_median` | Under 1/50 of the median for the same service and setting (plan amendment v2, 2026-12-17) | 443 | 38 |
+| `is_nondollar_price_list` | Every row of a price list where the same value under $2 is the fee-schedule or case-rate amount on 3 or more services with a gross charge over $100 (plan amendment v3, 2026-12-17) | 1,616 | 4 |
 | `is_stale_file` | File dated more than 12 months before the crawl | 410 | 3 |
 | `is_under_1_dollar` | Under $1 (70 of these are exactly $0.01) | 127 | 23 |
 
@@ -180,7 +181,24 @@ Found in the shuffled-ratings dry run on 2026-12-17, before any model was fit on
 | Grossmont | CBC (85025) | $304.79 | 1 |
 | Grossmont | CMP (80053) | $313.52 | 2 |
 
-In the primary sample Sharp contributes 13 hospital-service rows (Grossmont 5, Chula Vista 4, Coronado 3, Memorial 1).
+Before amendment v3, Sharp contributed 13 hospital-service rows to the primary sample (Grossmont 5, Chula Vista 4, Coronado 3, Memorial 1).
+
+### Amendment v3: price lists with systematic non-dollar values (2026-12-17)
+
+Decided before any model was fit on real star ratings. Instead of another bound keyed to the median, the rule targets the pattern itself, for any hospital: **a price list is flagged `is_nondollar_price_list` when the same value under $2 is the fee-schedule or case-rate amount on at least 3 different services whose gross charge is over $100.** Every row on a flagged list is excluded from comparable rates, because a file that stores multipliers in its dollar field cannot be trusted for its other dollar values either.
+
+**Lists caught (exactly 4, all Sharp):**
+
+| Price list | Hospital | Recurring values (services) | Rows |
+| --- | --- | --- | ---: |
+| `0adc1d023e5e85dab2192168adf7ccd7` | Sharp Memorial | $1.00 (5), $1.15 (4) | 183 |
+| `8c7564adc711d4785af6eb781cae2ec4` | Sharp Chula Vista | $1.00 (7), $1.15 (7) | 472 |
+| `9c77daffb444651536ec9eb0070b076e` | Sharp Grossmont | $1.15 (6), $1.00 (5), $1.30 (3) | 467 |
+| `a7632246c93772dcfbec1af388cc5e0f` | Sharp Coronado | $1.00 (7), $1.15 (5), $1.10 (3) | 494 |
+
+**How sharp the boundary is:** 6 other price lists have a value under $2 on a service with a gross charge over $100, and in each case the value appears on only 1 service. The rule therefore catches the same 4 lists at any threshold from 2 to 5 services. A dbt test (`assert_nondollar_lists_reviewed`) fails if the flagged set ever changes.
+
+**Effect:** 40 of the 1,616 flagged rows had been comparable (25 commercial). Each Sharp hospital has only this one price list, so all 4 leave the price analysis: the primary sample goes from 1,697 rows and 204 hospitals to 1,684 rows and 200 hospitals. They still count in San Diego County's HHI, which uses beds. Sensitivity check S14 keeps these lists.
 
 ## Bed counts (`int_hospital_beds`)
 
