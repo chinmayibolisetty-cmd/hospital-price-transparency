@@ -1,0 +1,5 @@
+comparison,group,hospitals,share_acute,share_nonprofit,share_for_profit,share_government,share_rated,mean_stars,mean_price_index,hospitals_with_index
+price data,linked=False,65,0.9076923076923077,0.5692307692307692,0.23076923076923078,0.2,0.8153846153846154,3.207547169811321,,
+price data,linked=True,248,0.8709677419354839,0.5806451612903226,0.24193548387096775,0.1774193548387097,0.8790322580645161,3.036697247706422,,
+"star rating (acute care, commercial rate)",has_rating=False,7,1.0,0.2857142857142857,0.7142857142857143,0.0,0.0,,-0.4857787861598621,5.0
+"star rating (acute care, commercial rate)",has_rating=True,200,1.0,0.625,0.25,0.125,1.0,3.015,0.007558246955116277,189.0
