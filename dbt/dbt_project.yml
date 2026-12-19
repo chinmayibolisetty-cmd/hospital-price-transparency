@@ -14,6 +14,13 @@ vars:
   # Dates in the source file names. Change these after a new download.
   trilliant_date: "2026-12-16"
   cms_date: "2026-12-15"
+  pos_date: "2026-12-17"      # CMS Provider of Services, Q3 2026, California hospitals
+  pos_quarter: "2026q3"
+  ipps_date: "2026-12-17"     # CMS FY 2026 IPPS final rule impact file
+  census_date: "2026-12-17"   # ACS 5-year county income
+  acs_year: "2024"            # ACS 2020-2024; 2021-2025 was not on the API on 2026-12-17
+  ruca_date: "2026-12-17"     # USDA 2020 RUCA codes by ZIP
+  # AHRQ Compendium 2023 hospital linkage file: downloaded by hand, no date in the file name.
   # Date of analysis/match_facilities.py output in data/processed/.
   match_date: "2026-12-16"
 

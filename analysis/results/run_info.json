@@ -1,0 +1,17 @@
+{
+  "ratings": "real",
+  "seed": 20261217,
+  "bootstrap_reps": 2000,
+  "plots": true,
+  "git_commit": "1fd3139e6c24206e8fdf45020c4b9827aa03667b",
+  "git_dirty": true,
+  "preregistration_tags": {
+    "preregistration-v1": "26034dd6322b120db8c832a5ba8e1acea30fefb2",
+    "preregistration-v2": "6708ab2133bca256f0006d2cdece5d2157a768f6",
+    "preregistration-v3": "1fd3139e6c24206e8fdf45020c4b9827aa03667b"
+  },
+  "finished_utc": "2026-12-18T05:35:48+00:00",
+  "runtime_seconds": 303.8,
+  "n_estimates": 50,
+  "n_not_converged": 0
+}

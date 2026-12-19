@@ -24,3 +24,6 @@ dbt/dbt_packages/
 
 # Mac
 .DS_Store
+
+# Dry runs of analysis/run_models.py on shuffled star ratings (not results)
+analysis/results/dry_run_shuffled/

@@ -18,7 +18,7 @@ Analyze real U.S. hospital price transparency data (California, ~13 shoppable se
 - Python: type hints, docstrings, small functions. Write a pytest for every transform.
 - Explain every statistical choice in a comment (why this model, test or threshold).
 - Before installing a new package, ask me first and add it to `requirements.txt`.
-- The Python environment lives at `~/venvs/hpt`, outside the project, because the Desktop syncs to iCloud.
+- The project lives at `~/Projects/hospital-price-transparency`. The Python environment lives at `~/venvs/hpt`, outside the project.
 - Show me each command before running anything that deletes files or uses the network.
 
 ## Ethics

@@ -1,7 +1,7 @@
 models:
   - name: service_price_summary
     description: >
-      Per service: comparable rows, hospitals with comparable rates, and the 10th, 50th and
+      Per service: comparable rows, CMS hospitals (CCNs) with comparable rates, and the 10th, 50th and
       90th percentiles of hospital medians. Includes all services; in_quality_model says which
       belong in the quality analysis.
     config:
@@ -28,4 +28,16 @@ models:
           - relationships:
               arguments: {to: ref('services'), field: code}
       - name: n_price_lists
+        data_tests: [not_null]
+
+  - name: analysis_hospitals
+    description: >
+      One row per California CMS hospital with every hospital-level model variable and
+      county HHI. Input to analysis/run_models.py.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: system_cluster_id
+        data_tests: [not_null]
+      - name: is_kaiser
         data_tests: [not_null]

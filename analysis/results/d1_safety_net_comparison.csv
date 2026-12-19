@@ -1,0 +1,3 @@
+group,hospitals,mean_stars,median_beds,mean_price_index,median_price_index,hospitals_with_index,mean_services,share_nonprofit,share_for_profit,share_government
+other,150,3.22,224.0,0.10038740055571874,-0.03801813358586671,144,8.770833333333334,0.6933333333333334,0.20666666666666667,0.1
+safety-net,50,2.4,288.5,-0.3501734290861946,-0.5515079877175355,45,8.6,0.42,0.38,0.2

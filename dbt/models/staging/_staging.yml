@@ -53,10 +53,21 @@ models:
       - name: is_over_50x_median
         description: Over 50 times the median for the same service and setting. Not deleted.
         data_tests: [not_null]
+      - name: is_under_50th_median
+        description: >
+          Under 1/50 of the median for the same service and setting (plan amendment
+          preregistration-v2). Not deleted.
+        data_tests: [not_null]
+      - name: is_nondollar_price_list
+        description: >
+          The row's price list shows systematic non-dollar values: one value under $2 on 3+
+          services with gross charges over $100 (plan amendment preregistration-v3). Every
+          row of such a list is excluded from comparable rates. Not deleted.
+        data_tests: [not_null]
       - name: is_comparable_dollar
         description: >
-          Fee schedule or case rate with a dollar amount, and not under $1, over 50x the
-          median, a duplicate, a professional revenue code or from a stale file. Billing class
+          Fee schedule or case rate with a dollar amount, and not under $1, over 50x or under
+          1/50 of the median, from a non-dollar price list, a duplicate, a professional revenue code or from a stale file. Billing class
           may still be unknown.
         data_tests: [not_null]
 
@@ -106,3 +117,43 @@ models:
                   - Rural Emergency Hospital
                   - Dedicated Cancer Care
                   - Long-term
+
+  - name: stg_pos_hospitals
+    description: One row per California hospital CCN in the CMS POS file, Q3 2026, active or not.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: is_active
+        data_tests: [not_null]
+      - name: certified_beds
+        description: Main bed count for size and county HHI.
+
+  - name: stg_ipps_impact
+    description: One row per IPPS hospital, all states, FY 2026 final rule. Source of DSH share.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: dsh_pct
+        description: Medicare DSH patient percentage as a fraction.
+
+  - name: stg_census_county_income
+    description: One row per California county. ACS 5-year median household income.
+    columns:
+      - name: county_fips
+        data_tests: [unique, not_null]
+      - name: median_household_income
+        data_tests: [not_null]
+
+  - name: stg_ruca_zip
+    description: One row per ZIP code, USDA 2020 RUCA codes.
+    columns:
+      - name: zip5
+        data_tests: [unique, not_null]
+
+  - name: stg_ahrq_hospital_linkage
+    description: One row per CCN in the AHRQ Compendium 2023 hospital linkage file, all states.
+    columns:
+      - name: ccn
+        data_tests: [unique, not_null]
+      - name: health_sys_id
+        description: AHRQ health system; null when the hospital is not in a system.

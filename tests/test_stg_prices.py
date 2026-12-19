@@ -29,6 +29,8 @@ ROWS = """
     ('high_setting', 'inpatient',  'facility',     'fee schedule', 5001,  '2026-04-01'),
     ('penny',        'outpatient', 'facility',     'fee schedule', 0.01,  '2026-04-01'),
     ('one_dollar',   'outpatient', 'facility',     'fee schedule', 1,     '2026-04-01'),
+    ('exactly_50th', 'outpatient', 'facility',     'fee schedule', 2,     '2026-04-01'),
+    ('under_50th',   'outpatient', 'facility',     'fee schedule', 1.99,  '2026-04-01'),
     ('no_dollar',    'outpatient', 'facility',     'fee schedule', NULL,  '2026-04-01'),
     ('percent',      'outpatient', 'facility',     'percent of total billed charges', 100, '2026-04-01'),
     ('no_method',    'outpatient', 'facility',     NULL,           100,   '2026-04-01'),
@@ -71,7 +73,7 @@ def payers(con: duckdb.DuckDBPyConnection, condition: str) -> list[str]:
 
 
 def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> None:
-    assert len(payers(con, "true")) == 15
+    assert len(payers(con, "true")) == 17
     assert "physician" not in payers(con, "true")
 
 
@@ -83,12 +85,14 @@ def test_only_professional_rows_are_dropped(con: duckdb.DuckDBPyConnection) -> N
         ("is_missing_dollar", ["no_dollar"]),
         ("is_under_1_dollar", ["penny"]),
         ("is_over_50x_median", ["over_50x"]),
+        # Outpatient median is 100, so the cutoff is 2 (strictly below).
+        ("is_under_50th_median", ["one_dollar", "penny", "under_50th"]),
         ("is_duplicate", ["twin"]),
         ("is_professional_revenue_code", ["prof_rc"]),
         ("rate_basis = 'missing'", ["no_method"]),
         (
             "is_comparable_dollar",
-            ["12_months", "exactly_50x", "high_setting", "normal", "one_dollar", "twin", "unknown"],
+            ["12_months", "exactly_50th", "exactly_50x", "high_setting", "normal", "twin", "unknown"],
         ),
     ],
 )
@@ -102,3 +106,46 @@ def test_service_details_are_joined(con: duckdb.DuckDBPyConnection) -> None:
 
 def test_row_ids_are_unique(con: duckdb.DuckDBPyConnection) -> None:
     assert con.execute("SELECT count(*) = count(DISTINCT price_row_id) FROM stg_prices").fetchone()[0]
+
+
+def build_lists(rows: str) -> duckdb.DuckDBPyConnection:
+    """Run the model on rows given as (price_list_id, code, dollars, gross_charge)."""
+    con = duckdb.connect()
+    text = [c for c in EXTRA_TEXT if c not in ("price_list_id",)]
+    numbers = [c for c in EXTRA_NUMBERS if c != "gross_charge"]
+    extra = "".join(f", NULL::VARCHAR AS {c}" for c in text)
+    extra += "".join(f", NULL::DOUBLE AS {c}" for c in numbers)
+    con.execute(
+        f"""CREATE TABLE raw_prices AS
+            SELECT price_list_id, code, dollars::DOUBLE AS standard_charge_dollar,
+                   gross::DOUBLE AS gross_charge, 'p' || row_number() OVER () AS payer_name,
+                   'outpatient' AS setting, 'facility' AS billing_class, 'fee schedule' AS methodology,
+                   DATE '2026-04-01' AS mrf_effective_date, DATE '2026-10-02' AS crawl_date{extra}
+            FROM (VALUES {rows}) t(price_list_id, code, dollars, gross)"""
+    )
+    con.execute(
+        """CREATE TABLE services AS SELECT code, 'CPT' AS code_type, NULL::VARCHAR AS code_billing_note,
+           true AS in_quality_model FROM (VALUES ('a'), ('b'), ('c'), ('d')) t(code)"""
+    )
+    sql = Template(MODEL.read_text()).render(source=lambda *_: "raw_prices", ref=lambda *_: "services")
+    con.execute(f"CREATE TABLE stg_prices AS {sql}")
+    return con
+
+
+def test_nondollar_price_list_rule() -> None:
+    con = build_lists(
+        """
+        ('L1', 'a', 1.15, 500), ('L1', 'b', 1.15, 900), ('L1', 'c', 1.15, 200), ('L1', 'd', 800, 900),
+        ('L2', 'a', 1.15, 500), ('L2', 'b', 1.15, 900), ('L2', 'c', 700, 900),
+        ('L3', 'a', 1.15, 50),  ('L3', 'b', 1.15, 90),  ('L3', 'c', 1.15, 80),
+        ('L4', 'a', 1.00, 500), ('L4', 'b', 1.15, 500), ('L4', 'c', 1.30, 500)
+        """
+    )
+    flagged = con.execute(
+        "SELECT price_list_id, bool_and(is_nondollar_price_list), bool_or(is_comparable_dollar) "
+        "FROM stg_prices GROUP BY 1 ORDER BY 1"
+    ).fetchall()
+    # L1: same value on 3 services with gross > $100 -> whole list out, even its $800 row.
+    # L2: only 2 services. L3: gross charges under $100. L4: 3 different values, none recurring.
+    assert flagged[0] == ("L1", True, False)
+    assert [row[1] for row in flagged[1:]] == [False, False, False]

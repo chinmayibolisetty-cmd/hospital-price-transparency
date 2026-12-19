@@ -1,0 +1,24 @@
+quantity,value,ci_low,ci_high,source,formula
+"6.5 HHI: per 1,000 HHI points (mean service SD)",8.542274405566841,3.770044532476656,13.533972026447064,"estimates.csv: 6.5, hhi_per_1000",exp(beta_hhi * (1000 - 0) / 1000 * 0.706) - 1
+6.5 HHI: sample median county to 90th percentile county,35.880947746670515,14.846481931043964,60.76793690223199,"estimates.csv: 6.5, hhi_per_1000",exp(beta_hhi * (5063 - 1322) / 1000 * 0.706) - 1
+6.5 HHI: Los Angeles County to a single-system county,116.06938204523081,41.59903945714565,229.70547001159014,"estimates.csv: 6.5, hhi_per_1000",exp(beta_hhi * (10000 - 601) / 1000 * 0.706) - 1
+"6.5 HHI: Los Angeles County to a single-system county, service with the lowest SD (470)",71.44556364297756,27.55633421058294,130.43607732041252,"estimates.csv: 6.5, hhi_per_1000",exp(beta_hhi * (10000 - 601) / 1000 * 0.494) - 1
+"6.5 HHI: Los Angeles County to a single-system county, service with the highest SD (80053)",151.03936235437433,51.52114207864374,315.92058102744045,"estimates.csv: 6.5, hhi_per_1000",exp(beta_hhi * (10000 - 601) / 1000 * 0.843) - 1
+Mean service SD of log hospital medians,0.7056624891088029,,,primary panel,mean over 10 services
+Los Angeles County HHI,601.0279939416652,,,int_county_hhi,system-cluster bed shares
+Index-sample median county HHI,1322.4565028806433,,,price_index.csv,median over hospitals
+Index-sample 90th percentile county HHI,5062.979427731991,,,price_index.csv,90th percentile over hospitals
+6.1 system share of non-service variance,46.06828601407545,,,variance_components_6_1.csv,system / (system + hospital + residual)
+6.1 hospital share of non-service variance,12.904621117241962,,,variance_components_6_1.csv,hospital / (system + hospital + residual)
+6.1 residual share of non-service variance,41.027092868682594,,,variance_components_6_1.csv,residual / (system + hospital + residual)
+6.1 system share of between-hospital variance,78.11771244631589,,,variance_components_6_1.csv,system / (system + hospital)
+Service SD of log hospital medians: 29881,0.6645297740814972,,,primary panel,
+Service SD of log hospital medians: 45378,0.8073546864540265,,,primary panel,
+Service SD of log hospital medians: 470,0.4937760205683294,,,primary panel,
+Service SD of log hospital medians: 66984,0.7012172101024455,,,primary panel,
+Service SD of log hospital medians: 70553,0.8138510543773319,,,primary panel,
+Service SD of log hospital medians: 73721,0.7089394311611156,,,primary panel,
+Service SD of log hospital medians: 74177,0.6496724503802808,,,primary panel,
+Service SD of log hospital medians: 77067,0.6083093328484913,,,primary panel,
+Service SD of log hospital medians: 80053,0.8430619173826248,,,primary panel,
+Service SD of log hospital medians: 85025,0.7659130137318871,,,primary panel,

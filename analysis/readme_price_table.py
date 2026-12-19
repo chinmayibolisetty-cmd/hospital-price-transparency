@@ -14,6 +14,8 @@ README = ROOT / "README.md"
 START, END = "<!-- price-summary:start -->", "<!-- price-summary:end -->"
 NOTE = (
     "Negotiated facility rates at California hospitals, not what a patient pays. "
+    "Hospitals are CMS hospitals (CCNs): price lists linked to the same CCN are pooled, "
+    "and price lists with no usable CMS match are left out. "
     "Each hospital's median comes first; the table shows the spread of those medians. "
     "Services marked † may include physician fees and are left out of the quality analysis. "
     "Fewer than 30 hospitals is marked thin."

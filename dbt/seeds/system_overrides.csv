@@ -1,0 +1,2 @@
+ccn,health_sys_id,health_sys_name,reason
+050855,HSI00000536,Kaiser Permanente,"Not in the AHRQ 2023 hospital linkage file. CMS lists it as KAISER FOUNDATION HOSPITAL - SAN MARCOS (San Diego County). All 30 other California CCNs named Kaiser Foundation Hospital are in AHRQ system HSI00000536 (Kaiser Permanente). Decided 2026-12-17."

@@ -6,12 +6,12 @@ dbt-duckdb
 pytest
 python-dotenv
 
-# Step 4-5: add when you get there (pip install -r requirements.txt again)
+# Step 4-5: add when you get there (pip install -r requirements.txt again). statsmodels approved 2026-12-16.
 # polars
 # jupyter
 # scikit-learn
-# statsmodels
-# matplotlib
+statsmodels
+matplotlib  # approved 2026-12-17 for diagnostic plots
 # plotly
 # anthropic
 

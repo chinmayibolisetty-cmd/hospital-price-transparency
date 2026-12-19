@@ -41,3 +41,24 @@ seeds:
               arguments: {to: ref('stg_cms_hospitals'), field: ccn}
       - name: reason
         data_tests: [not_null]
+
+  - name: system_overrides
+    description: >
+      Hand-checked AHRQ health-system assignments for CCNs missing from the 2023 linkage
+      file. Each row gives the evidence. Applied before the corporate-parent rule.
+    config:
+      column_types: {ccn: varchar, health_sys_id: varchar, health_sys_name: varchar, reason: varchar}
+    columns:
+      - name: ccn
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_cms_hospitals'), field: ccn}
+      - name: health_sys_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_ahrq_hospital_linkage'), field: health_sys_id}
+      - name: reason
+        data_tests: [not_null]

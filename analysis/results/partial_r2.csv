@@ -1,0 +1,9 @@
+block,terms,partial_r2,analysis_id,n_hospitals
+quality,stars,0.015818699505154247,6.5,189
+ownership,"C(ownership_group, Treatment('nonprofit'))",0.09030011914297478,6.5,189
+size,log_beds,0.017040151397868002,6.5,189
+market,log_income + hhi_per_1000,0.0923747454061362,6.5,189
+quality,stars,0.009812243118054956,S12,155
+ownership,"C(ownership_group, Treatment('nonprofit'))",0.08764426040365968,S12,155
+size,log_beds,0.02165656263216706,S12,155
+market,log_income + hhi_per_1000,0.08346580031673377,S12,155
