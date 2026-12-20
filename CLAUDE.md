@@ -8,7 +8,7 @@ Analyze real U.S. hospital price transparency data (California, ~13 shoppable se
 - `dbt/` models: staging -> intermediate -> marts (star schema)
 - `llm/` prompts (versioned), gold labels, model labels, evaluation
 - `analysis/` notebooks and SQL for statistics and ML
-- `dashboard/` Tableau / Power BI files and exports
+- `dashboard/` offline interactive dashboard: one self-contained HTML file built with Plotly (`build_dashboard.py`), plus screenshots
 - `docs/decision_log.md` one line per session: what Claude suggested vs. what I chose
 
 ## Rules

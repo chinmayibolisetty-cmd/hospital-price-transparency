@@ -12,7 +12,7 @@ python-dotenv
 # scikit-learn
 statsmodels
 matplotlib  # approved 2026-12-17 for diagnostic plots
-# plotly
+plotly  # approved 2026-12-20 for the offline dashboard (dashboard/build_dashboard.py)
 # anthropic
 
 # Step 6: matching price data to CMS hospitals

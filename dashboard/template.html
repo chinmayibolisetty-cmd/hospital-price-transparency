@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does It Actually Cost? California Hospital Prices vs. Quality</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface-1: #ffffff;
+  --surface-2: #f0f0ee;
+  --border: #e2e2df;
+  --text-primary: #191919;
+  --text-secondary: #5f5f5f;
+  --text-tertiary: #8a8a8a;
+  --grid: #ececea;
+  --axis: #b9b9b5;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --neutral-mark: #b4b4b0;
+  --neutral-fill: #dededb;
+  --band: rgba(37,125,224,0.08);
+  --div-low: #1b64be;
+  --div-mid: #cfcfcb;
+  --div-high: #d43d3e;
+  --seq-1: #b6d5f8; --seq-2: #6aabf1; --seq-3: #2370cd; --seq-4: #1757ac; --seq-5: #0e3d7e;
+  --accent: #257de0;
+  --note-bg: #fff7e6; --note-border: #f2d49b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #121212; --surface-1: #1b1b1b; --surface-2: #232323; --border: #313131;
+    --text-primary: #efefef; --text-secondary: #a8a8a8; --text-tertiary: #7c7c7c;
+    --grid: #2a2a2a; --axis: #4a4a4a;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --neutral-mark: #5e5e5e; --neutral-fill: #3a3a3a; --band: rgba(51,140,237,0.13);
+    --div-low: #338ced; --div-mid: #4b4b4b; --div-high: #eb6263;
+    --seq-1: #1e3a5f; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
+    --accent: #338ced; --note-bg: #2a2416; --note-border: #5a4a22;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212; --surface-1: #1b1b1b; --surface-2: #232323; --border: #313131;
+  --text-primary: #efefef; --text-secondary: #a8a8a8; --text-tertiary: #7c7c7c;
+  --grid: #2a2a2a; --axis: #4a4a4a;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --neutral-mark: #5e5e5e; --neutral-fill: #3a3a3a; --band: rgba(51,140,237,0.13);
+  --div-low: #338ced; --div-mid: #4b4b4b; --div-high: #eb6263;
+  --seq-1: #1e3a5f; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #519ced; --seq-5: #9dc8f7;
+  --accent: #338ced; --note-bg: #2a2416; --note-border: #5a4a22;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+a { color: var(--accent); }
+header { background: var(--surface-1); border-bottom: 1px solid var(--border); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 26px 0 14px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; }
+h1 { font-size: 26px; line-height: 1.2; margin: 6px 0 6px; letter-spacing: -0.01em; }
+.sub { color: var(--text-secondary); margin: 0; max-width: 760px; }
+.theme-btn { flex: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary);
+  border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; }
+nav.tabs button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-weight: 600;
+  font-size: 14px; padding: 12px 14px 11px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
+nav.tabs button:focus-visible, .theme-btn:focus-visible, select:focus-visible, input:focus-visible, th button:focus-visible
+  { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding: 30px 0 60px; }
+section.page { display: none; }
+section.page.active { display: block; }
+h2 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h3 { font-size: 15px; margin: 0 0 2px; }
+.lead { color: var(--text-secondary); margin: 0 0 18px; max-width: 820px; }
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-wide { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@media (max-width: 980px) { .g4 { grid-template-columns: repeat(2, minmax(0,1fr)); } .g2, .g-wide { grid-template-columns: 1fr; } }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.card .cap { color: var(--text-secondary); font-size: 13px; margin: 2px 0 10px; }
+.kpi .val { font-size: 32px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
+.kpi .lbl { font-size: 13px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.kpi .desc { font-size: 13.5px; color: var(--text-secondary); }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); margin-left: 6px; vertical-align: 2px; }
+.note { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 10px; padding: 11px 14px; font-size: 13.5px; color: var(--text-primary); margin: 16px 0 0; }
+.findings { margin: 0; padding-left: 20px; }
+.findings li { margin: 0 0 8px; }
+.chart { width: 100%; height: 420px; }
+.chart.tall { height: 560px; }
+.chart.short { height: 150px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 0 0 14px; }
+.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+select, input[type="search"] { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); min-width: 220px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; align-items: center; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.sw.dot { border-radius: 50%; }
+.sw.ring { border-radius: 50%; background: transparent !important; border: 2px solid var(--series-1); }
+.ramp { display: inline-flex; align-items: center; gap: 8px; }
+.ramp .bar { width: 160px; height: 10px; border-radius: 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); font-weight: 650; position: sticky; top: 0; background: var(--surface-1); }
+th button { all: unset; cursor: pointer; }
+th button::after { content: " ↕"; color: var(--text-tertiary); }
+th.sorted-asc button::after { content: " ↑"; color: var(--text-primary); }
+th.sorted-desc button::after { content: " ↓"; color: var(--text-primary); }
+td.num, th.num { text-align: right; }
+.table-scroll { max-height: 520px; overflow: auto; border-radius: 8px; }
+.muted { color: var(--text-secondary); }
+.small { font-size: 12.5px; }
+details { margin-top: 12px; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.conf { background: var(--series-1); color: #fff; }
+.pill.unc { border: 1.5px solid var(--series-1); color: var(--text-primary); }
+.stars { letter-spacing: 1px; white-space: nowrap; }
+.about p, .about li { max-width: 860px; }
+.about h3 { margin-top: 20px; }
+footer { border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 12.5px; padding: 18px 0 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="eyebrow">California hospital price transparency · 2026</div>
+        <h1>What Does It Actually Cost?</h1>
+        <p class="sub">Negotiated commercial prices for 10 common hospital services across California, compared with CMS quality ratings, market concentration and health-system membership.</p>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch color theme">Dark mode</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Dashboard pages">
+      <button role="tab" aria-selected="true" data-page="overview">Overview</button>
+      <button role="tab" aria-selected="false" data-page="explorer">Price explorer</button>
+      <button role="tab" aria-selected="false" data-page="quality">Quality vs. price</button>
+      <button role="tab" aria-selected="false" data-page="market">Markets &amp; systems</button>
+      <button role="tab" aria-selected="false" data-page="drivers">What drives price</button>
+      <button role="tab" aria-selected="false" data-page="about">Data &amp; methods</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- OVERVIEW -->
+<section class="page active" id="page-overview" role="tabpanel">
+  <h2>Key findings</h2>
+  <p class="lead" id="ov-lead"></p>
+  <div class="grid g4" id="kpis"></div>
+  <div class="grid g-wide" style="margin-top:16px">
+    <div class="card">
+      <h3>The same service, very different prices</h3>
+      <p class="cap">Hospital median commercial rate: 10th to 90th percentile across hospitals (bar) and the median hospital (dot). Log scale.</p>
+      <div class="chart" id="ov-range" role="img" aria-label="Range of hospital median prices for each service"></div>
+    </div>
+    <div class="card">
+      <h3>What the analysis found</h3>
+      <ul class="findings" id="ov-findings"></ul>
+    </div>
+  </div>
+  <p class="note"><strong>These are negotiated facility rates, not what a patient pays.</strong> Out-of-pocket cost depends on the insurance plan, the deductible, and separate physician bills.</p>
+</section>
+
+<!-- EXPLORER -->
+<section class="page" id="page-explorer" role="tabpanel">
+  <h2>Price explorer</h2>
+  <p class="lead">Each dot is a hospital, colored by its median commercial rate relative to the median California hospital for the chosen service. Hover for details; the table lists the same hospitals.</p>
+  <div class="controls">
+    <label>Service <select id="ex-service"></select></label>
+    <label>Hospital type <select id="ex-type">
+      <option value="all">Acute care and critical access</option>
+      <option value="Acute care">Acute care only</option>
+      <option value="Critical access">Critical access only</option>
+    </select></label>
+    <label>Search <input type="search" id="ex-search" placeholder="Hospital, system or county"></label>
+  </div>
+  <div class="grid g-wide">
+    <div class="card">
+      <h3 id="ex-map-title"></h3>
+      <p class="cap" id="ex-map-cap"></p>
+      <div class="chart tall" id="ex-map" role="img" aria-label="Map of California hospitals colored by price"></div>
+      <div class="legend-row"><span class="ramp"><span>Lower</span><span class="bar" id="ex-ramp"></span><span>Higher</span></span><span id="ex-ramp-note"></span></div>
+    </div>
+    <div class="card">
+      <h3>Hospitals</h3>
+      <p class="cap" id="ex-count"></p>
+      <div class="table-scroll"><table id="ex-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUALITY -->
+<section class="page" id="page-quality" role="tabpanel">
+  <h2>Does a higher star rating mean a higher price?</h2>
+  <p class="lead" id="q-lead"></p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Price difference per additional star</h3>
+      <p class="cap">Estimate and 95% confidence interval from the pre-registered primary model and each sensitivity check. The shaded band is the ±5% smallest effect of interest.</p>
+      <div class="chart tall" id="q-forest" role="img" aria-label="Estimates of price difference per star with confidence intervals"></div>
+    </div>
+    <div class="card">
+      <h3>Star rating vs. hospital price index</h3>
+      <p class="cap">Price index: a hospital's prices across services, in standard deviations from the average hospital (0). The shaded area marks 4–5 stars with prices below the median.</p>
+      <div class="chart tall" id="q-scatter" role="img" aria-label="Scatter of star rating against price index"></div>
+      <div class="legend-row">
+        <span><span class="sw dot" style="background:var(--series-1)"></span>High quality, lower price (CI below median)</span>
+        <span><span class="sw ring"></span>High quality, lower price (uncertain)</span>
+        <span><span class="sw dot" style="background:var(--neutral-mark)"></span>Other hospitals</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>High-quality, lower-price hospitals</h3>
+    <p class="cap">4–5 stars and a price index below the median. "Confident" means the whole 95% interval is below the median. Sorted by name; never ranked on price alone. Hospitals in one system can share a single rate set, so a group of them is one finding, not several.</p>
+    <div class="table-scroll"><table id="q-table"></table></div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section class="page" id="page-market" role="tabpanel">
+  <h2>Markets and health systems</h2>
+  <p class="lead" id="m-lead"></p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Market concentration by county</h3>
+      <p class="cap">Herfindahl-Hirschman Index (HHI) of acute care beds, counting each health system as one unit. 10,000 means one system holds every bed.</p>
+      <div class="chart tall" id="m-map" role="img" aria-label="Map of California counties shaded by market concentration"></div>
+      <div class="legend-row" id="m-legend"></div>
+    </div>
+    <div class="card">
+      <h3>Concentration and price, by county</h3>
+      <p class="cap">Each circle is a county: the median price index of its hospitals in the sample, sized by the number of hospitals. Unadjusted; the model estimate in the headline controls for quality, ownership, size and income.</p>
+      <div class="chart tall" id="m-scatter" role="img" aria-label="County concentration against median price index"></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Where price differences sit</h3>
+      <p class="cap">Variance in hospital prices left after service price levels, from the primary model.</p>
+      <div class="chart short" id="m-var" style="height:90px" role="img" aria-label="Share of price variance between systems, between hospitals and residual"></div>
+      <div class="legend-row" id="m-var-legend"></div>
+      <p class="small muted" id="m-var-note"></p>
+    </div>
+    <div class="card">
+      <h3>What explains a hospital's price index</h3>
+      <p class="cap">Partial R²: the share of variance in the price index each group of hospital traits explains, holding the others fixed.</p>
+      <div class="chart short" id="m-r2" role="img" aria-label="Partial R squared by group of hospital traits"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DRIVERS -->
+<section class="page" id="page-drivers" role="tabpanel">
+  <h2>Is it the hospital or the insurer?</h2>
+  <p class="lead">For each service, the variation in negotiated rates split into differences between hospitals, differences between insurers (payers), and the rest. Procedures vary mostly by hospital; imaging and lab tests vary more by insurer.</p>
+  <div class="card">
+    <div class="chart tall" id="d-bars" role="img" aria-label="Variance shares by service"></div>
+    <div class="legend-row">
+      <span><span class="sw" style="background:var(--series-1)"></span>Between hospitals</span>
+      <span><span class="sw" style="background:var(--series-2)"></span>Between insurers</span>
+      <span><span class="sw" style="background:var(--neutral-fill)"></span>Other (plans, contract terms, noise)</span>
+    </div>
+    <details><summary>Show as a table</summary><div class="table-scroll" style="margin-top:8px"><table id="d-table"></table></div></details>
+  </div>
+  <p class="note">A plausible reading: insurers price routine tests and scans with their own fee schedules, while complex procedures are negotiated hospital by hospital. This is an interpretation of the pattern, not a tested claim.</p>
+</section>
+
+<!-- ABOUT -->
+<section class="page about" id="page-about" role="tabpanel">
+  <h2>Data and methods</h2>
+  <p class="lead">Everything shown here is built from public data and the project's pre-registered analysis. Nothing in this page is estimated on the fly.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>What the numbers are</h3>
+      <ul>
+        <li><strong>Price:</strong> a hospital's median negotiated commercial rate for a service (group and Exchange plans), from the hospital's own price transparency file. Only flat-dollar fee schedule and case rates count as comparable; percentage-of-charges rates, physician-fee lines, stale files and implausible values are excluded.</li>
+        <li><strong>Price index:</strong> each hospital's prices standardized within service and averaged (hospitals with at least 5 of the 10 services), with a bootstrap 95% interval.</li>
+        <li><strong>Quality:</strong> the CMS overall hospital star rating (1–5).</li>
+        <li><strong>Market concentration:</strong> county HHI of acute care beds, with each health system counted as one unit.</li>
+      </ul>
+      <h3>How the analysis was protected from cherry-picking</h3>
+      <p>The full analysis plan (models, thresholds, sensitivity checks) was committed and tagged in Git before any model was fit on the real star ratings, and the pipeline was tested on shuffled ratings first. Amendments were made only before the real fit and are tagged separately: <span id="ab-tags"></span>.</p>
+    </div>
+    <div class="card">
+      <h3>Limits</h3>
+      <ul>
+        <li>Association, not cause: price and quality both reflect size, system, patient mix and market power.</li>
+        <li>Not patient cost, and no volume weights: a rarely used plan counts the same as a large contract.</li>
+        <li>Coverage gaps: about 65 California acute care and critical access hospitals are missing from the price data, including most Sutter Health hospitals; Sharp HealthCare's files were excluded because their dollar field held non-dollar values.</li>
+        <li>Star ratings are hospital-wide, not service-specific. Health-system assignments are as of 2023.</li>
+        <li>Services 59400, 59510 and 99204 may include physician fees and are excluded from the quality analysis.</li>
+      </ul>
+      <h3>Sources</h3>
+      <ul class="small">
+        <li>Hospital price files: Trilliant Health free hospital price transparency dataset (California, 2026)</li>
+        <li>CMS Hospital General Information (star ratings); CMS Provider of Services file, Q3 2026 (beds)</li>
+        <li>CMS FY 2026 IPPS final rule impact file (safety-net share); CHHS/CDPH facility crosswalk and locations</li>
+        <li>U.S. Census ACS 5-year 2020–2024 (county income); USDA ERS RUCA codes 2020 (rural)</li>
+        <li>AHRQ Compendium of U.S. Health Systems, 2023 (health systems); county outlines from us-atlas (ISC license)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>/*__PLOTLY__*/</script>
+<script>
+const DATA = /*__DATA__*/null;
+
+// ---------- helpers
+const $ = (s) => document.querySelector(s);
+const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmtPct = (v, d = 1) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d) + "%";
+const fmtUsd = (v) => v == null ? "–" : (v < 100 ? "$" + v.toFixed(2) : "$" + Math.round(v).toLocaleString("en-US"));
+const fmtInt = (v) => Math.round(v).toLocaleString("en-US");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const starStr = (n) => n == null ? "<span class='muted'>Not rated</span>" : "<span class='stars' aria-label='" + n + " stars'>" + "★".repeat(n) + "<span class='muted'>" + "★".repeat(5 - n) + "</span></span>";
+const quantile = (arr, q) => { const a = [...arr].sort((x, y) => x - y); const p = (a.length - 1) * q; const lo = Math.floor(p), hi = Math.ceil(p); return a[lo] + (a[hi] - a[lo]) * (p - lo); };
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; }
+
+const H = DATA.headline;
+const HOSP = DATA.hospitals;
+const HOSP_BY = Object.fromEntries(HOSP.map((h) => [h.ccn, h]));
+const SHORT = { "70553": "MRI brain", "73721": "MRI knee", "74177": "CT abdomen & pelvis", "77067": "Screening mammogram",
+  "80053": "Metabolic panel (CMP)", "85025": "Blood count (CBC)", "45378": "Colonoscopy", "66984": "Cataract surgery",
+  "29881": "Knee arthroscopy", "470": "Hip/knee replacement", "59400": "Vaginal delivery (global)", "59510": "C-section (global)",
+  "99204": "New patient visit", "807": "Vaginal delivery (DRG 807)", "788": "C-section (DRG 788)" };
+const PRICED = new Set(DATA.prices.map((p) => p.code));
+const SVC = DATA.services.filter((s) => PRICED.has(s.code));
+const short = (s) => SHORT[s.code] || s.service;
+const SVC_BY = Object.fromEntries(SVC.map((s) => [s.code, s]));
+const QUALITY_SVCS = SVC.filter((s) => s.in_quality_model);
+const LAT0 = 37.2 * Math.PI / 180, KX = Math.cos(LAT0);
+
+function baseLayout(extra = {}) {
+  const t = cssv("--text-secondary");
+  return Object.assign({
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: { family: "system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif", size: 12.5, color: t },
+    margin: { l: 10, r: 10, t: 10, b: 40 },
+    hoverlabel: { bgcolor: cssv("--surface-1"), bordercolor: cssv("--border"), font: { color: cssv("--text-primary"), size: 13 } },
+    showlegend: false,
+  }, extra);
+}
+const CONFIG = { displayModeBar: false, responsive: true };
+function axis(extra = {}) {
+  return Object.assign({ gridcolor: cssv("--grid"), linecolor: cssv("--axis"), zerolinecolor: cssv("--axis"), tickfont: { color: cssv("--text-secondary") }, title: { font: { color: cssv("--text-secondary") } } }, extra);
+}
+
+// ---------- county outlines (equirectangular, scaled at 37.2°N)
+function countyOutlineTrace(color, width = 0.8) {
+  const x = [], y = [];
+  for (const c of DATA.county_shapes) for (const ring of c.rings) { for (const [lo, la] of ring) { x.push(lo * KX); y.push(la); } x.push(null); y.push(null); }
+  return { x, y, mode: "lines", type: "scatter", line: { color, width }, hoverinfo: "skip" };
+}
+const mapAxes = () => ({
+  xaxis: { visible: false, fixedrange: true, range: [-124.6 * KX, -113.9 * KX] },
+  yaxis: { visible: false, fixedrange: true, scaleanchor: "x", scaleratio: 1, range: [32.3, 42.2] },
+});
+
+// ---------- OVERVIEW
+function servicePrices(code) { return DATA.prices.filter((p) => p.code === code && p.median != null); }
+function renderOverview() {
+  const st = H.stars;
+  $("#ov-lead").textContent = `${DATA.meta.n_hospitals_shown} California hospitals, 13 services and ${fmtInt(DATA.meta.n_rates)} negotiated commercial rates. The quality analysis covers ${st.n_hospitals} acute care hospitals with a star rating and 10 services.`;
+  // spread across services (quality-model services)
+  const ranges = QUALITY_SVCS.map((s) => {
+    const v = servicePrices(s.code).map((p) => p.median);
+    return { s, p10: quantile(v, 0.1), p50: quantile(v, 0.5), p90: quantile(v, 0.9), n: v.length };
+  }).sort((a, b) => a.p50 - b.p50);
+  const maxRatio = Math.max(...ranges.map((r) => r.p90 / r.p10));
+  const k = [
+    { lbl: "Quality premium", val: fmtPct(st.pct), tag: "Inconclusive", desc: `Price difference per additional star. 95% CI ${fmtPct(st.pct_ci_low)} to ${fmtPct(st.pct_ci_high)}: rules out a premium above about 9% per star, but not a modest one.` },
+    { lbl: "Market concentration", val: fmtPct(H.hhi_median_to_p90.value, 0), desc: `Higher prices in a highly concentrated county than in a median one (95% CI ${fmtPct(H.hhi_median_to_p90.ci_low, 0)} to ${fmtPct(H.hhi_median_to_p90.ci_high, 0)}). An association, not cause and effect.` },
+    { lbl: "Set by the system", val: Math.round(H.system_share_between) + "%", desc: "of the price differences between hospitals is at the health-system level rather than the individual hospital." },
+    { lbl: "Spread for one service", val: "up to " + maxRatio.toFixed(1) + "×", desc: "between the 90th and 10th percentile hospital for the same service in the same state." },
+  ];
+  $("#kpis").innerHTML = k.map((x) => `<div class="card kpi"><div class="lbl">${x.lbl}${x.tag ? `<span class="tag">${x.tag}</span>` : ""}</div><div class="val">${x.val}</div><div class="desc">${x.desc}</div></div>`).join("");
+
+  const fs = [
+    `<strong>Higher-rated hospitals don't clearly charge more.</strong> The pre-registered estimate is ${fmtPct(st.pct)} per star (95% CI ${fmtPct(st.pct_ci_low)} to ${fmtPct(st.pct_ci_high)}, p = ${st.p_value.toFixed(2)}), labeled inconclusive under the plan's ±5% rule. No sensitivity check changes the conclusion.`,
+    `<strong>Market power tracks price.</strong> Hospitals in more concentrated counties have higher prices: about ${fmtPct(H.hhi_per_1000.value)} per 1,000 HHI points after controls.`,
+    `<strong>Prices are set by systems.</strong> ${Math.round(H.system_share_between)}% of between-hospital variation is between health systems (about three-quarters even without Kaiser, in an exploratory check).`,
+    `<strong>Procedures vary by hospital; tests and scans by insurer.</strong> For surgery and colonoscopy, hospitals explain 41–47% of rate variation; for imaging and labs, insurers explain more.`,
+  ];
+  $("#ov-findings").innerHTML = fs.map((f) => `<li>${f}</li>`).join("");
+
+  const s1 = cssv("--series-1"), axisC = cssv("--axis");
+  const y = ranges.map((r) => short(r.s));
+  const bars = { type: "scatter", mode: "lines", x: [], y: [], line: { color: cssv("--seq-1"), width: 9 }, hoverinfo: "skip" };
+  ranges.forEach((r, i) => { bars.x.push(r.p10, r.p90, null); bars.y.push(y[i], y[i], null); });
+  const dots = { type: "scatter", mode: "markers", x: ranges.map((r) => r.p50), y, marker: { size: 11, color: s1, line: { color: cssv("--surface-1"), width: 2 } },
+    customdata: ranges.map((r) => [fmtUsd(r.p10), fmtUsd(r.p50), fmtUsd(r.p90), r.n, (r.p90 / r.p10).toFixed(1)]),
+    hovertemplate: "<b>%{y}</b><br>10th percentile hospital: %{customdata[0]}<br>Median hospital: %{customdata[1]}<br>90th percentile hospital: %{customdata[2]}<br>Spread: %{customdata[4]}× · %{customdata[3]} hospitals<extra></extra>" };
+  Plotly.react("ov-range", [bars, dots], baseLayout({
+    margin: { l: 150, r: 16, t: 6, b: 48 },
+    xaxis: axis({ type: "log", tickangle: 0, title: { text: "Hospital median commercial rate (log scale)" }, tickvals: [10, 100, 1000, 10000], ticktext: ["$10", "$100", "$1,000", "$10,000"] }),
+    yaxis: axis({ automargin: true, tickfont: { color: cssv("--text-primary") }, gridcolor: "rgba(0,0,0,0)" }),
+  }), CONFIG);
+}
+
+// ---------- EXPLORER
+const exState = { sort: "name", dir: 1 };
+function initExplorer() {
+  const sel = $("#ex-service");
+  const order = [...SVC].sort((a, b) => (b.in_quality_model - a.in_quality_model) || a.service.localeCompare(b.service));
+  sel.innerHTML = order.map((s) => `<option value="${s.code}">${esc(s.service)}${s.code_billing_note ? " †" : ""}</option>`).join("");
+  sel.value = "70553";
+  ["#ex-service", "#ex-type"].forEach((id) => $(id).addEventListener("change", renderExplorer));
+  $("#ex-search").addEventListener("input", renderExplorer);
+}
+function explorerRows() {
+  const code = $("#ex-service").value, type = $("#ex-type").value, q = $("#ex-search").value.trim().toLowerCase();
+  const all = servicePrices(code);
+  const med = quantile(all.map((p) => p.median), 0.5);
+  return { med, code, rows: all.map((p) => ({ ...p, h: HOSP_BY[p.ccn] })).filter((r) => r.h && (type === "all" || r.h.type === type) &&
+    (!q || (r.h.name + " " + r.h.system + " " + r.h.county).toLowerCase().includes(q))).map((r) => ({ ...r, ratio: r.median / med })) };
+}
+function renderExplorer() {
+  const { med, code, rows } = explorerRows();
+  const s = SVC_BY[code];
+  $("#ex-map-title").textContent = s.service;
+  $("#ex-map-cap").textContent = `Median California hospital: ${fmtUsd(med)}. ${rows.length} hospitals shown.` + (s.code_billing_note ? " † This code may include physician fees; shown for reference only." : "");
+  $("#ex-ramp").style.background = `linear-gradient(90deg, ${cssv("--div-low")}, ${cssv("--div-mid")}, ${cssv("--div-high")})`;
+  $("#ex-ramp-note").textContent = "Color: ½× to 2× the median hospital";
+  const pts = rows.filter((r) => r.h.lat != null);
+  const LIM = Math.log(2);
+  const markers = {
+    type: "scatter", mode: "markers",
+    x: pts.map((r) => r.h.lon * KX), y: pts.map((r) => r.h.lat),
+    marker: { size: 9, color: pts.map((r) => Math.max(-LIM, Math.min(LIM, Math.log(r.ratio)))), cmin: -LIM, cmax: LIM,
+      colorscale: [[0, cssv("--div-low")], [0.5, cssv("--div-mid")], [1, cssv("--div-high")]], line: { color: cssv("--surface-1"), width: 1.2 } },
+    customdata: pts.map((r) => [r.h.name, r.h.system, r.h.county, fmtUsd(r.median), r.ratio.toFixed(2), r.n_payers, r.h.stars ? r.h.stars + " stars" : "Not rated"]),
+    hovertemplate: "<b>%{customdata[0]}</b><br>%{customdata[1]} · %{customdata[2]} County<br>Median commercial rate: %{customdata[3]} (%{customdata[4]}× state median)<br>%{customdata[5]} insurers · %{customdata[6]}<extra></extra>",
+  };
+  Plotly.react("ex-map", [countyOutlineTrace(cssv("--axis"), 0.7), markers], baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 }, hovermode: "closest", ...mapAxes() }), CONFIG);
+
+  const cols = [
+    { k: "name", t: "Hospital", f: (r) => `<strong>${esc(r.h.name)}</strong><div class="small muted">${esc(r.h.system)} · ${esc(r.h.county)}</div>` },
+    { k: "stars", t: "Stars", f: (r) => starStr(r.h.stars) },
+    { k: "median", t: "Median rate", num: true, f: (r) => fmtUsd(r.median) },
+    { k: "ratio", t: "vs. median", num: true, f: (r) => r.ratio.toFixed(2) + "×" },
+    { k: "n_payers", t: "Insurers", num: true, f: (r) => r.n_payers },
+  ];
+  const key = (r, k) => k === "name" ? r.h.name : k === "stars" ? (r.h.stars ?? -1) : r[k];
+  rows.sort((a, b) => { const x = key(a, exState.sort), y = key(b, exState.sort); return (x > y ? 1 : x < y ? -1 : 0) * exState.dir; });
+  $("#ex-count").textContent = `${rows.length} hospitals · click a column to sort`;
+  $("#ex-table").innerHTML = "<thead><tr>" + cols.map((c) => `<th class="${c.num ? "num" : ""} ${exState.sort === c.k ? (exState.dir > 0 ? "sorted-asc" : "sorted-desc") : ""}"><button type="button" data-k="${c.k}">${c.t}</button></th>`).join("") + "</tr></thead><tbody>" +
+    rows.map((r) => "<tr>" + cols.map((c) => `<td class="${c.num ? "num" : ""}">${c.f(r)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  $("#ex-table").querySelectorAll("th button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.k; exState.dir = exState.sort === k ? -exState.dir : 1; exState.sort = k; renderExplorer();
+  }));
+}
+
+// ---------- QUALITY
+function renderQuality() {
+  const st = H.stars;
+  $("#q-lead").innerHTML = `Across ${st.n_hospitals} acute care hospitals, each additional CMS star is associated with <strong>${fmtPct(st.pct)}</strong> higher commercial prices (95% CI ${fmtPct(st.pct_ci_low)} to ${fmtPct(st.pct_ci_high)}). Because the interval crosses the pre-registered ±5% threshold, the result is <strong>inconclusive</strong>: the data rule out a large quality premium, but not a modest one.`;
+  const checks = [...DATA.stars_checks];
+  const primary = checks.find((c) => c.id === "6.1");
+  const rest = checks.filter((c) => c.id !== "6.1");
+  const ordered = [primary, ...rest].reverse();
+  const s1 = cssv("--series-1"), nm = cssv("--neutral-mark");
+  const mk = (arr, color, size) => ({
+    type: "scatter", mode: "markers", x: arr.map((c) => c.pct), y: arr.map((c) => c.label),
+    error_x: { type: "data", symmetric: false, array: arr.map((c) => c.pct_ci_high - c.pct), arrayminus: arr.map((c) => c.pct - c.pct_ci_low), color, thickness: 2, width: 0 },
+    marker: { color, size, line: { color: cssv("--surface-1"), width: 2 } },
+    customdata: arr.map((c) => [fmtPct(c.pct), fmtPct(c.pct_ci_low), fmtPct(c.pct_ci_high), c.p_value.toFixed(2), c.n_hospitals, c.n_rows]),
+    hovertemplate: "<b>%{y}</b><br>%{customdata[0]} per star (95% CI %{customdata[1]} to %{customdata[2]})<br>p = %{customdata[3]} · %{customdata[4]} hospitals, %{customdata[5]} rows<extra></extra>",
+  });
+  Plotly.react("q-forest", [mk(ordered.filter((c) => c.id !== "6.1"), nm, 8), mk([primary], s1, 12)], baseLayout({
+    margin: { l: 200, r: 16, t: 6, b: 44 },
+    shapes: [
+      { type: "rect", xref: "x", yref: "paper", x0: -5, x1: 5, y0: 0, y1: 1, fillcolor: cssv("--band"), line: { width: 0 }, layer: "below" },
+      { type: "line", xref: "x", yref: "paper", x0: 0, x1: 0, y0: 0, y1: 1, line: { color: cssv("--axis"), width: 1.5 } },
+    ],
+    xaxis: axis({ title: { text: "% price difference per additional star" }, ticksuffix: "%", zeroline: false }),
+    yaxis: axis({ categoryorder: "array", categoryarray: ordered.map((c) => c.label), tickfont: { color: cssv("--text-primary") }, gridcolor: "rgba(0,0,0,0)" }),
+  }), CONFIG);
+
+  const pts = HOSP.filter((h) => h.price_index != null && h.stars != null);
+  const median = quantile(pts.map((h) => h.price_index), 0.5);
+  const jit = (h) => h.stars + (hash(h.ccn) - 0.5) * 0.5;
+  const grp = (flag) => pts.filter((h) => h.value_flag === flag);
+  const hov = "<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]} stars · price index %{customdata[3]} (95% CI %{customdata[4]} to %{customdata[5]})<br>%{customdata[6]} services<extra></extra>";
+  const cd = (h) => [h.name, h.system, h.stars, h.price_index.toFixed(2), h.index_ci_low.toFixed(2), h.index_ci_high.toFixed(2), h.n_services];
+  const tr = (arr, marker, err) => ({ type: "scatter", mode: "markers", x: arr.map(jit), y: arr.map((h) => h.price_index), marker, customdata: arr.map(cd), hovertemplate: hov,
+    error_y: err ? { type: "data", symmetric: false, array: arr.map((h) => h.index_ci_high - h.price_index), arrayminus: arr.map((h) => h.price_index - h.index_ci_low), color: s1, thickness: 1.2, width: 0 } : undefined });
+  const surf = cssv("--surface-1");
+  Plotly.react("q-scatter", [
+    tr(grp(""), { size: 8, color: nm, line: { color: surf, width: 1 } }),
+    tr(grp("uncertain"), { size: 10, color: surf, symbol: "circle", line: { color: s1, width: 2 } }, true),
+    tr(grp("confident"), { size: 10, color: s1, line: { color: surf, width: 1.5 } }, true),
+  ], baseLayout({
+    margin: { l: 58, r: 16, t: 6, b: 48 }, hovermode: "closest",
+    shapes: [
+      { type: "rect", xref: "x", yref: "y", x0: 3.5, x1: 5.5, y0: -10, y1: median, fillcolor: cssv("--band"), line: { width: 0 }, layer: "below" },
+      { type: "line", xref: "paper", yref: "y", x0: 0, x1: 1, y0: median, y1: median, line: { color: cssv("--axis"), width: 1, dash: "dot" } },
+    ],
+    annotations: [{ xref: "paper", yref: "y", x: 1, y: median, xanchor: "right", yanchor: "bottom", text: "median hospital", showarrow: false, font: { size: 11.5, color: cssv("--text-secondary") } }],
+    xaxis: axis({ title: { text: "CMS overall star rating" }, tickvals: [1, 2, 3, 4, 5], range: [0.5, 5.5], zeroline: false, gridcolor: "rgba(0,0,0,0)" }),
+    yaxis: axis({ title: { text: "Price index (SD from average)" }, zeroline: false, range: [Math.min(...pts.map((h) => h.index_ci_low ?? h.price_index)) - 0.2, Math.max(...pts.map((h) => h.price_index)) + 0.3] }),
+  }), CONFIG);
+
+  const hq = HOSP.filter((h) => h.value_flag).sort((a, b) => a.name.localeCompare(b.name));
+  $("#q-table").innerHTML = "<thead><tr><th>Hospital</th><th>Stars</th><th class='num'>Price index</th><th class='num'>95% interval</th><th>Confidence</th><th>Notes</th></tr></thead><tbody>" +
+    hq.map((h) => `<tr><td><strong>${esc(h.name)}</strong><div class="small muted">${esc(h.system)} · ${esc(h.county)}</div></td><td>${starStr(h.stars)}</td><td class="num">${h.price_index.toFixed(2)}</td><td class="num">${h.index_ci_low.toFixed(2)} to ${h.index_ci_high.toFixed(2)}</td><td>${h.value_flag === "confident" ? '<span class="pill conf">Confident</span>' : '<span class="pill unc">Uncertain</span>'}</td><td class="small muted">${[h.is_safety_net ? "Safety-net" : "", h.n_services + " services"].filter(Boolean).join(" · ")}</td></tr>`).join("") + "</tbody>";
+}
+
+// ---------- MARKET
+const HHI_BINS = [
+  { max: 1000, label: "Under 1,000" }, { max: 1800, label: "1,000–1,800" }, { max: 5000, label: "1,800–5,000" },
+  { max: 9999.5, label: "5,000–9,999" }, { max: Infinity, label: "10,000 (one system)" },
+];
+function hhiBin(v) { return HHI_BINS.findIndex((b) => v < b.max); }
+function renderMarket() {
+  $("#m-lead").innerHTML = `After controlling for quality, ownership, size and income, hospitals in more concentrated markets have higher prices: moving from the median sample county (HHI ${fmtInt(H.median_hhi)}) to the 90th percentile (HHI ${fmtInt(H.p90_hhi)}) is associated with <strong>${fmtPct(H.hhi_median_to_p90.value, 0)}</strong> higher prices (95% CI ${fmtPct(H.hhi_median_to_p90.ci_low, 0)} to ${fmtPct(H.hhi_median_to_p90.ci_high, 0)}). The 2023 federal merger guidelines treat markets above 1,800 as highly concentrated.`;
+  const ramp = ["--seq-1", "--seq-2", "--seq-3", "--seq-4", "--seq-5"].map(cssv);
+  const byF = Object.fromEntries(DATA.counties.map((c) => [c.county_fips, c]));
+  const traces = DATA.county_shapes.map((shp) => {
+    const c = byF[shp.fips] || {}; const v = c.county_hhi;
+    const x = [], y = [];
+    for (const ring of shp.rings) { for (const [lo, la] of ring) { x.push(lo * KX); y.push(la); } x.push(null); y.push(null); }
+    const txt = v == null ? `<b>${esc(shp.name)} County</b><br>No acute care hospital` :
+      `<b>${esc(shp.name)} County</b><br>HHI ${fmtInt(v)} · ${c.n_hospitals} hospitals in ${c.n_units} system unit${c.n_units === 1 ? "" : "s"}` + (c.sample_hospitals ? `<br>${c.sample_hospitals} in the price sample · median index ${c.median_index.toFixed(2)}` : "");
+    return { type: "scatter", mode: "lines", x, y, fill: "toself", fillcolor: v == null ? cssv("--surface-2") : ramp[hhiBin(v)], line: { color: cssv("--surface-1"), width: 0.8 }, hoveron: "fills", text: txt, hoverinfo: "text" };
+  });
+  Plotly.react("m-map", traces, baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 }, hovermode: "closest", ...mapAxes() }), CONFIG);
+  $("#m-legend").innerHTML = HHI_BINS.map((b, i) => `<span><span class="sw" style="background:${ramp[i]}"></span>${b.label}</span>`).join("") + `<span><span class="sw" style="background:${cssv("--surface-2")};border:1px solid var(--border)"></span>No hospital</span>`;
+
+  const cs = DATA.counties.filter((c) => c.sample_hospitals && c.county_hhi != null);
+  Plotly.react("m-scatter", [{
+    type: "scatter", mode: "markers", x: cs.map((c) => c.county_hhi), y: cs.map((c) => c.median_index),
+    marker: { size: cs.map((c) => 8 + Math.sqrt(c.sample_hospitals) * 5), color: cssv("--series-1"), opacity: 0.75, line: { color: cssv("--surface-1"), width: 1.5 } },
+    customdata: cs.map((c) => [c.county, fmtInt(c.county_hhi), c.sample_hospitals, c.median_index.toFixed(2)]),
+    hovertemplate: "<b>%{customdata[0]} County</b><br>HHI %{customdata[1]}<br>%{customdata[2]} sample hospitals · median price index %{customdata[3]}<extra></extra>",
+  }], baseLayout({
+    margin: { l: 58, r: 16, t: 6, b: 48 }, hovermode: "closest",
+    shapes: [{ type: "line", xref: "x", yref: "paper", x0: 1800, x1: 1800, y0: 0, y1: 1, line: { color: cssv("--axis"), width: 1, dash: "dot" } }],
+    annotations: [{ xref: "x", yref: "paper", x: 1800, y: 1, xanchor: "left", yanchor: "top", text: " 1,800: highly concentrated", showarrow: false, font: { size: 11.5, color: cssv("--text-secondary") } }],
+    xaxis: axis({ title: { text: "County HHI (log scale)" }, type: "log", tickvals: [500, 1000, 2000, 5000, 10000], ticktext: ["500", "1,000", "2,000", "5,000", "10,000"] }),
+    yaxis: axis({ title: { text: "Median price index" }, zerolinecolor: cssv("--axis") }),
+  }), CONFIG);
+
+  const parts = [
+    { n: "Between health systems", v: H.system_share_nonservice, c: cssv("--series-1") },
+    { n: "Between hospitals in a system", v: H.hospital_share_nonservice, c: cssv("--seq-2") },
+    { n: "Residual", v: H.residual_share_nonservice, c: cssv("--neutral-fill") },
+  ];
+  Plotly.react("m-var", parts.map((p) => ({ type: "bar", orientation: "h", x: [p.v], y: [""], name: p.n, marker: { color: p.c, line: { color: cssv("--surface-1"), width: 2 } },
+    text: [p.v >= 20 ? `${Math.round(p.v)}%` : ""], textposition: "inside", insidetextanchor: "middle", textfont: { color: p === parts[0] ? "#fff" : cssv("--text-primary"), size: 13 },
+    hovertemplate: `${p.n}: %{x:.0f}%<extra></extra>` })), baseLayout({ barmode: "stack", margin: { l: 4, r: 4, t: 4, b: 30 },
+    xaxis: axis({ range: [0, 100], ticksuffix: "%", gridcolor: "rgba(0,0,0,0)", tickangle: 0 }), yaxis: axis({ visible: false }) }), CONFIG);
+  $("#m-var-legend").innerHTML = parts.map((p) => `<span><span class="sw" style="background:${p.c}"></span>${p.n}: <strong>${Math.round(p.v)}%</strong></span>`).join("");
+  $("#m-var-note").textContent = `Of the differences between hospitals (excluding the residual), ${Math.round(H.system_share_between)}% is between systems. Some systems post one rate set for many hospitals (Kaiser publishes two regional sets for 32 hospitals), which is part of this share.`;
+
+  const lab = { quality: "Quality (stars)", ownership: "Ownership", size: "Size (beds)", market: "Market (income, HHI)" };
+  const r2 = [...H.partial_r2].sort((a, b) => a.partial_r2 - b.partial_r2);
+  Plotly.react("m-r2", [{ type: "bar", orientation: "h", x: r2.map((r) => r.partial_r2 * 100), y: r2.map((r) => lab[r.block] || r.block),
+    marker: { color: r2.map((r) => r.block === "quality" ? cssv("--neutral-mark") : cssv("--series-1")) }, text: r2.map((r) => (r.partial_r2 * 100).toFixed(1) + "%"), textposition: "outside", cliponaxis: false,
+    textfont: { color: cssv("--text-primary") }, hovertemplate: "%{y}: %{x:.1f}% of variance<extra></extra>" }],
+    baseLayout({ margin: { l: 150, r: 40, t: 4, b: 30 }, xaxis: axis({ ticksuffix: "%", rangemode: "tozero" }), yaxis: axis({ tickfont: { color: cssv("--text-primary") }, gridcolor: "rgba(0,0,0,0)" }) }), CONFIG);
+}
+
+// ---------- DRIVERS
+function renderDrivers() {
+  const rows = QUALITY_SVCS.filter((s) => s.share_hospital != null).sort((a, b) => a.share_hospital - b.share_hospital);
+  const y = rows.map((s) => short(s));
+  const surf = cssv("--surface-1");
+  const tr = (k, name, color, light) => ({ type: "bar", orientation: "h", name, y, x: rows.map((s) => s[k] * 100), marker: { color, line: { color: surf, width: 2 } },
+    text: rows.map((s) => Math.round(s[k] * 100) + "%"), textposition: "inside", insidetextanchor: "middle", textfont: { color: light ? cssv("--text-primary") : "#fff", size: 12 },
+    customdata: rows.map((s) => [s.n_rates, s.n_hosp, s.n_payers]),
+    hovertemplate: `<b>%{y}</b><br>${name}: %{x:.0f}%<br>%{customdata[0]} rates · %{customdata[2]} insurers<extra></extra>` });
+  Plotly.react("d-bars", [tr("share_hospital", "Between hospitals", cssv("--series-1")), tr("share_payer", "Between insurers", cssv("--series-2")), tr("share_residual", "Other", cssv("--neutral-fill"), true)],
+    baseLayout({ barmode: "stack", margin: { l: 160, r: 10, t: 6, b: 48 }, xaxis: axis({ range: [0, 100], ticksuffix: "%", title: { text: "Share of variance in log negotiated rates" } }), yaxis: axis({ tickfont: { color: cssv("--text-primary") }, gridcolor: "rgba(0,0,0,0)" }) }), CONFIG);
+  $("#d-table").innerHTML = "<thead><tr><th>Service</th><th class='num'>Hospitals</th><th class='num'>Insurers</th><th class='num'>Other</th><th class='num'>Rates</th></tr></thead><tbody>" +
+    [...rows].reverse().map((s) => `<tr><td>${esc(s.service)}</td><td class="num">${Math.round(s.share_hospital * 100)}%</td><td class="num">${Math.round(s.share_payer * 100)}%</td><td class="num">${Math.round(s.share_residual * 100)}%</td><td class="num">${fmtInt(s.n_rates)}</td></tr>`).join("") + "</tbody>";
+}
+
+// ---------- ABOUT / footer
+function renderAbout() {
+  const t = DATA.meta.preregistration_tags || {};
+  $("#ab-tags").innerHTML = Object.entries(t).map(([k, v]) => `<code>${esc(k)}</code> (${esc(String(v).slice(0, 7))})`).join(", ");
+}
+$("#foot").innerHTML = `Built from the project's dbt marts and pre-registered results (commit ${esc(String(DATA.meta.commit || "").slice(0, 7))}). Negotiated facility rates are not patient costs. This page works offline.`;
+
+// ---------- tabs, theme, rendering
+const RENDER = { overview: renderOverview, explorer: renderExplorer, quality: renderQuality, market: renderMarket, drivers: renderDrivers, about: renderAbout };
+const rendered = new Set();
+let current = "overview";
+function show(page) {
+  current = page;
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.page === page)));
+  document.querySelectorAll("section.page").forEach((s) => s.classList.toggle("active", s.id === "page-" + page));
+  if (!rendered.has(page)) { RENDER[page](); rendered.add(page); }
+  document.querySelectorAll("#page-" + page + " .js-plotly-plot").forEach((el) => Plotly.Plots.resize(el));
+  history.replaceState(null, "", "#" + page);
+}
+document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.page)));
+function isDark() { const a = document.documentElement.getAttribute("data-theme"); return a ? a === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+function syncThemeBtn() { $("#themeBtn").textContent = isDark() ? "Light mode" : "Dark mode"; }
+$("#themeBtn").addEventListener("click", () => {
+  document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
+  syncThemeBtn(); rendered.clear(); RENDER[current](); rendered.add(current);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { syncThemeBtn(); rendered.clear(); RENDER[current](); rendered.add(current); });
+initExplorer(); syncThemeBtn();
+const start = location.hash.slice(1);
+show(RENDER[start] ? start : "overview");
+</script>
+</body>
+</html>

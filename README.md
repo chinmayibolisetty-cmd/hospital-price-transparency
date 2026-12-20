@@ -10,6 +10,14 @@ An end-to-end data project using real U.S. hospital price transparency data, CMS
 - **Hospital vs. payer:** [procedures vary more by hospital than by payer, while imaging and lab tests vary more by payer](analysis/RESULTS.md#rq1-how-much-do-prices-vary-and-where).
 - **Scope:** negotiated facility rates, not patient costs, for 200 California acute care hospitals; analysis plan in [PLAN.md](analysis/PLAN.md), fixed before any real fit and tagged [preregistration-v1](../../tree/preregistration-v1), [v2](../../tree/preregistration-v2) and [v3](../../tree/preregistration-v3).
 
+## Dashboard
+
+The dashboard works offline: double-click [dashboard/index.html](dashboard/index.html) to open it in a browser, with no server or internet connection needed (details in [dashboard/README.md](dashboard/README.md)).
+
+![Dashboard overview: key findings and the price spread for each service](dashboard/screenshots/overview.png)
+
+![Quality vs. price: the star-rating estimate with every sensitivity check, and star rating vs. price index](dashboard/screenshots/quality.png)
+
 ## Question
 
 Does paying more at a hospital buy better quality, and how much do prices for the same service vary across hospitals and payers?
@@ -27,7 +35,7 @@ Does paying more at a hospital buy better quality, and how much do prices for th
 
 ## Status
 
-Analysis complete (pre-registered, v3). Dashboard and brief in progress.
+Complete: pre-registered analysis (v3) and interactive dashboard.
 
 ## Data sources
 
