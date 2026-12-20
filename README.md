@@ -23,11 +23,25 @@ Week 1: setup done; CMS hospital data downloaded and tested.
 
 ## Data sources
 
-| Data | Source | Downloaded |
-| --- | --- | --- |
-| Negotiated prices | Trilliant Health free DuckDB data lake (filtered in the cloud) | TBD |
-| Hospital quality | CMS Hospital General Information | 2026-12-15 |
-| Local context | U.S. Census ACS 5-year | TBD |
+All sources are public. File names, row counts and SHA-256 hashes are in [data/MANIFEST.md](data/MANIFEST.md).
+
+| Data | Source | Version | Downloaded |
+| --- | --- | --- | --- |
+| Negotiated prices (California, 13 services) and facilities | [Trilliant Health](https://oria-data.trillianthealth.com/docs) price transparency data lake, filtered in Colab | Data as of 2026-10-27 | 2026-12-16 |
+| Star ratings, hospital type and ownership | [CMS Hospital General Information](https://data.cms.gov/provider-data/dataset/xubh-q36u) | Current release | 2026-12-15 |
+| Certified beds, county and ZIP | [CMS Provider of Services file, Hospital and Other](https://data.cms.gov/sites/default/files/2026-10/e5a8afbb-a1f4-4d3b-bdb9-3968e194da0e/Hospital_and_other.DATA.Q3_2026.csv) | Q3 2026 | 2026-12-17 |
+| Safety-net status (DSH patient percentage) | [CMS FY 2026 IPPS Final Rule Impact File](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2026-ipps-final-rule-home-page) | August 2025 | 2026-12-17 |
+| Health system membership | [AHRQ Compendium of U.S. Health Systems](https://www.ahrq.gov/chsp/data-resources/compendium.html), hospital linkage file | 2023 | 2026-12-17 |
+| County median household income | [U.S. Census ACS 5-year](https://api.census.gov/data/2024/acs/acs5), table B19013 | 2020–2024 | 2026-12-17 |
+| Rural status | [USDA ERS Rural-Urban Commuting Area codes](https://www.ers.usda.gov/data-products/rural-urban-commuting-area-codes), ZIP file | 2020 | 2026-12-17 |
+| Facility license to CMS number crosswalk | [CHHS Licensed and Certified Healthcare Facility Crosswalk](https://data.chhs.ca.gov/dataset/licensed-facility-crosswalk) | Updated 2025-11-07 | 2026-12-16 |
+| Facility locations | [CHHS Licensed and Certified Healthcare Facility Listing](https://data.chhs.ca.gov/dataset/healthcare-facility-locations) | Updated 2026-11-30 | 2026-12-16 |
+
+**What is in this repository.** No source file is committed: downloads go to `data/raw/` and `data/processed/`, which are gitignored, and the scripts in `ingest/` rebuild them. The CSV files that are committed are derived, hospital-level summaries, not source data:
+- `analysis/results/`: model estimates and hospital-level tables (one row per hospital, service, model term or summary group) computed from the sources above. They contain no individual price records and no patient data.
+- `dbt/seeds/`: small hand-made lookup tables (the service list and documented CCN and health-system overrides).
+
+The sources above remain subject to their providers' terms. The MIT license in [LICENSE](LICENSE) covers the code in this repository only.
 
 ## Data quality notes
 
