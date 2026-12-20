@@ -68,3 +68,15 @@ def test_single_system_counties_keeps_only_hhi_10000():
     table = dr.single_system_counties(index_data, names)
     assert table["ccn"].tolist() == ["1", "3"]
     assert table["county_name"].tolist() == ["One", "Three"]
+
+
+def test_exploratory_share_table():
+    import exploratory_kaiser_variance as ek
+
+    components = pd.DataFrame({"component": ["hospital", "service", "system", "residual"],
+                               "variance": [1.0, 50.0, 3.0, 4.0]})
+    table = ek.share_table(components, "m").set_index("quantity")["percent"]
+    assert table["system share of non-service variance"] == pytest.approx(37.5)
+    assert table["hospital share of non-service variance"] == pytest.approx(12.5)
+    assert table["residual share of non-service variance"] == pytest.approx(50.0)
+    assert table["system share of between-hospital variance"] == pytest.approx(75.0)

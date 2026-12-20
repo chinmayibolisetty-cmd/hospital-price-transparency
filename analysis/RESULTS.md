@@ -59,6 +59,17 @@ Source: [variance_decomposition_6_4.csv](results/variance_decomposition_6_4.csv)
 
 Of the variance between hospitals, 78% is between systems rather than between hospitals in the same system ([derived L14](results/derived_results.csv#L14)). Prices are largely a system-level property. Part of this is literal: Kaiser publishes two regional rate sets, so its 32 hospitals have just two price levels, and the 4 Scripps hospitals have identical medians on separate price lists.
 
+> **Exploratory analysis, not pre-specified.** Requested on 2026-12-19, after the real results had been seen, to check whether Kaiser's two regional rate sets drive the system share. It refits the pre-specified S10 model (Kaiser excluded, 168 hospitals), which reproduces the saved S10 β_stars, and reads its variance components ([script](exploratory_kaiser_variance.py)). It was not part of the analysis plan, has no test or threshold attached, and should be read as a description, not a finding.
+>
+> | Share | 6.1 primary (200 hospitals) | Kaiser excluded (168), exploratory |
+> | --- | ---: | ---: |
+> | System, of non-service variance | 46% ([L2](results/exploratory_variance_shares_kaiser_excluded.csv#L2)) | 41% ([L6](results/exploratory_variance_shares_kaiser_excluded.csv#L6)) |
+> | Hospital within system | 13% ([L3](results/exploratory_variance_shares_kaiser_excluded.csv#L3)) | 15% ([L7](results/exploratory_variance_shares_kaiser_excluded.csv#L7)) |
+> | Residual | 41% ([L4](results/exploratory_variance_shares_kaiser_excluded.csv#L4)) | 44% ([L8](results/exploratory_variance_shares_kaiser_excluded.csv#L8)) |
+> | **System, of between-hospital variance** | **78%** ([L5](results/exploratory_variance_shares_kaiser_excluded.csv#L5)) | **74%** ([L9](results/exploratory_variance_shares_kaiser_excluded.csv#L9)) |
+>
+> Without Kaiser the system share of between-hospital variance falls from 78% to 74%. Kaiser contributes to the system share, but prices remain mostly a system-level property without it. Variance components are point estimates without confidence intervals here, so a 4-point difference should not be over-read.
+
 ## RQ3: which traits go with price, and who is high quality and low price?
 
 **Price index model (6.5)**, 189 hospitals with at least 5 services, standard errors clustered by system. The price index is the mean of within-service z-scores of log hospital medians, so its unit is one standard deviation of hospital prices.

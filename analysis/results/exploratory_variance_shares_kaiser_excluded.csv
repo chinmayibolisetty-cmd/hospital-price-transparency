@@ -1,0 +1,9 @@
+model,quantity,percent,status
+6.1 primary (200 hospitals),system share of non-service variance,46.06828601407545,"pre-specified 6.1 output, shown for comparison"
+6.1 primary (200 hospitals),hospital share of non-service variance,12.904621117241962,"pre-specified 6.1 output, shown for comparison"
+6.1 primary (200 hospitals),residual share of non-service variance,41.027092868682594,"pre-specified 6.1 output, shown for comparison"
+6.1 primary (200 hospitals),system share of between-hospital variance,78.11771244631588,"pre-specified 6.1 output, shown for comparison"
+S10 Kaiser excluded (168 hospitals),system share of non-service variance,41.40823713675235,exploratory (not pre-specified)
+S10 Kaiser excluded (168 hospitals),hospital share of non-service variance,14.591662057231789,exploratory (not pre-specified)
+S10 Kaiser excluded (168 hospitals),residual share of non-service variance,44.000100806015865,exploratory (not pre-specified)
+S10 Kaiser excluded (168 hospitals),system share of between-hospital variance,73.9434137074316,exploratory (not pre-specified)
