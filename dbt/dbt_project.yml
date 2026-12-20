@@ -12,7 +12,7 @@ flags:
 
 vars:
   # Dates in the source file names. Change these after a new download.
-  trilliant_date: "2026-12-16"
+  trilliant_date: "2026-12-20"
   cms_date: "2026-12-15"
   pos_date: "2026-12-17"      # CMS Provider of Services, Q3 2026, California hospitals
   pos_quarter: "2026q3"

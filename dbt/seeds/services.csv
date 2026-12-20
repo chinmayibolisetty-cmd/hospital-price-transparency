@@ -12,5 +12,5 @@ code,code_type,service,code_billing_note,in_quality_model
 59510,CPT,"Cesarean delivery, routine care",may include professional fees,false
 470,MS-DRG,"Major joint replacement or reattachment of lower extremity, without MCC",,true
 99204,CPT,"New patient office visit, moderate",may include professional fees,false
-807,MS-DRG,"Vaginal delivery without sterilization or D&C, without CC/MCC",,true
-788,MS-DRG,"Cesarean section without sterilization, without CC/MCC",,true
+807,MS-DRG,"Vaginal delivery without sterilization or D&C, without CC/MCC",added after pre-registration; descriptive only,false
+788,MS-DRG,"Cesarean section without sterilization, without CC/MCC",added after pre-registration; descriptive only,false

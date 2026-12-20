@@ -17,7 +17,7 @@ seeds:
       - name: code_billing_note
         data_tests:
           - accepted_values:
-              arguments: {values: ['may include professional fees']}
+              arguments: {values: ['may include professional fees', 'added after pre-registration; descriptive only']}
       - name: in_quality_model
         data_tests: [not_null]
 

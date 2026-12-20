@@ -298,6 +298,7 @@ footer { border-top: 1px solid var(--border); color: var(--text-secondary); font
         <li>Coverage gaps: about 65 California acute care and critical access hospitals are missing from the price data, including most Sutter Health hospitals; Sharp HealthCare's files were excluded because their dollar field held non-dollar values.</li>
         <li>Star ratings are hospital-wide, not service-specific. Health-system assignments are as of 2023.</li>
         <li>Services 59400, 59510 and 99204 may include physician fees and are excluded from the quality analysis.</li>
+        <li>MS-DRG 807 and 788 (vaginal delivery and C-section) were added after pre-registration and after the real models were fit. They are shown in the price explorer only and are not part of the quality analysis.</li>
       </ul>
       <h3>Sources</h3>
       <ul class="small">
@@ -373,7 +374,7 @@ const mapAxes = () => ({
 function servicePrices(code) { return DATA.prices.filter((p) => p.code === code && p.median != null); }
 function renderOverview() {
   const st = H.stars;
-  $("#ov-lead").textContent = `${DATA.meta.n_hospitals_shown} California hospitals, 13 services and ${fmtInt(DATA.meta.n_rates)} negotiated commercial rates. The quality analysis covers ${st.n_hospitals} acute care hospitals with a star rating and 10 services.`;
+  $("#ov-lead").textContent = `${DATA.meta.n_hospitals_shown} California hospitals, ${SVC.length} services and ${fmtInt(DATA.meta.n_rates)} negotiated commercial rates. The quality analysis covers ${st.n_hospitals} acute care hospitals with a star rating and 10 services.`;
   // spread across services (quality-model services)
   const ranges = QUALITY_SVCS.map((s) => {
     const v = servicePrices(s.code).filter((p) => HOSP_BY[p.ccn]?.type === "Acute care").map((p) => p.median);
@@ -431,7 +432,8 @@ function renderExplorer() {
   const { med, code, rows } = explorerRows();
   const s = SVC_BY[code];
   $("#ex-map-title").textContent = s.service;
-  $("#ex-map-cap").textContent = `Median California hospital: ${fmtUsd(med)}. ${rows.length} hospitals shown.` + (s.code_billing_note ? " † This code may include physician fees; shown for reference only." : "");
+  $("#ex-map-cap").textContent = `Median California hospital: ${fmtUsd(med)}. ${rows.length} hospitals shown.` + (s.code_billing_note === "may include professional fees" ? " † This code may include physician fees; shown for reference only."
+    : s.code_billing_note ? " † Added after pre-registration; descriptive only, not part of the quality analysis." : "");
   $("#ex-ramp").style.background = `linear-gradient(90deg, ${cssv("--div-low")}, ${cssv("--div-mid")}, ${cssv("--div-high")})`;
   $("#ex-ramp-note").textContent = "Color: ½× to 2× the median hospital";
   const pts = rows.filter((r) => r.h.lat != null);
