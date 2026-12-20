@@ -2,6 +2,14 @@
 
 An end-to-end data project using real U.S. hospital price transparency data, CMS quality ratings and Census data.
 
+## Key findings
+
+- **Stars vs. price:** each additional CMS star is associated with [+3.4% higher commercial prices (95% CI −2.1% to +9.2%)](analysis/RESULTS.md#primary-result-rq2-stars-and-price). Under the pre-registered rule this is **inconclusive**: the data rule out a premium larger than about 9% per star, but not a modest one.
+- **Market concentration:** hospitals in a county at the 90th percentile of concentration are associated with [about 36% higher prices than hospitals in a median county (95% CI +15% to +61%)](analysis/RESULTS.md#rq3-which-traits-go-with-price-and-who-is-high-quality-and-low-price). This is an association, not evidence that concentration causes higher prices.
+- **Health systems:** [more than three-quarters (78%) of the price variation between hospitals is at the health-system level](analysis/RESULTS.md#rq1-how-much-do-prices-vary-and-where).
+- **Hospital vs. payer:** [procedures vary more by hospital than by payer, while imaging and lab tests vary more by payer](analysis/RESULTS.md#rq1-how-much-do-prices-vary-and-where).
+- **Scope:** negotiated facility rates, not patient costs, for 200 California acute care hospitals; analysis plan in [PLAN.md](analysis/PLAN.md), fixed before any real fit and tagged [preregistration-v1](../../tree/preregistration-v1), [v2](../../tree/preregistration-v2) and [v3](../../tree/preregistration-v3).
+
 ## Question
 
 Does paying more at a hospital buy better quality, and how much do prices for the same service vary across hospitals and payers?
@@ -19,7 +27,7 @@ Does paying more at a hospital buy better quality, and how much do prices for th
 
 ## Status
 
-Week 1: setup done; CMS hospital data downloaded and tested.
+Analysis complete (pre-registered, v3). Dashboard and brief in progress.
 
 ## Data sources
 
@@ -85,17 +93,17 @@ Negotiated facility rates at California hospitals, not what a patient pays. Hosp
 
 | Service | Code | Comparable rates | Hospitals | 10th pct | Median | 90th pct |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Complete blood count with differential | CPT 85025 | 9,955 | 250 | $8 | $9 | $37 |
-| Comprehensive metabolic panel | CPT 80053 | 10,352 | 248 | $10 | $12 | $52 |
-| Screening mammogram | CPT 77067 | 14,170 | 217 | $103 | $168 | $432 |
-| MRI lower-limb joint (knee), no contrast | CPT 73721 | 13,814 | 220 | $270 | $380 | $1,153 |
-| CT abdomen and pelvis, with contrast | CPT 74177 | 8,416 | 250 | $390 | $499 | $1,144 |
-| MRI brain, with and without contrast | CPT 70553 | 9,587 | 244 | $397 | $591 | $2,006 |
-| Diagnostic colonoscopy | CPT 45378 | 6,087 | 201 | $331 | $1,190 | $4,649 |
-| Cataract removal with lens | CPT 66984 | 3,734 | 154 | $1,838 | $2,954 | $8,132 |
+| Complete blood count with differential | CPT 85025 | 9,943 | 246 | $8 | $9 | $36 |
+| Comprehensive metabolic panel | CPT 80053 | 10,342 | 245 | $10 | $12 | $52 |
+| Screening mammogram | CPT 77067 | 14,159 | 213 | $103 | $169 | $446 |
+| MRI lower-limb joint (knee), no contrast | CPT 73721 | 13,794 | 216 | $270 | $386 | $1,167 |
+| CT abdomen and pelvis, with contrast | CPT 74177 | 8,405 | 246 | $397 | $500 | $1,150 |
+| MRI brain, with and without contrast | CPT 70553 | 9,573 | 240 | $397 | $594 | $2,061 |
+| Diagnostic colonoscopy | CPT 45378 | 6,046 | 196 | $423 | $1,190 | $4,693 |
+| Cataract removal with lens | CPT 66984 | 3,716 | 154 | $1,838 | $2,954 | $8,132 |
 | Knee arthroscopy, meniscectomy | CPT 29881 | 4,475 | 179 | $1,762 | $4,188 | $9,597 |
-| Major joint replacement or reattachment of lower extremity, without MCC | MS-DRG 470 | 3,498 | 163 | $18,329 | $21,237 | $32,668 |
-| New patient office visit, moderate † | CPT 99204 | 5,131 | 126 | $69 | $152 | $360 |
-| Vaginal delivery, routine care † | CPT 59400 | 1,509 | 101 | $1,994 | $3,534 | $9,869 |
+| Major joint replacement or reattachment of lower extremity, without MCC | MS-DRG 470 | 3,497 | 162 | $18,348 | $21,272 | $32,731 |
+| New patient office visit, moderate † | CPT 99204 | 5,112 | 122 | $79 | $153 | $384 |
+| Vaginal delivery, routine care † | CPT 59400 | 1,503 | 101 | $1,994 | $3,534 | $9,869 |
 | Cesarean delivery, routine care † | CPT 59510 | 1,582 | 96 | $1,995 | $3,795 | $10,986 |
 <!-- price-summary:end -->
