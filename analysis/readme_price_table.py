@@ -18,8 +18,26 @@ NOTE = (
     "and price lists with no usable CMS match are left out. "
     "Each hospital's median comes first; the table shows the spread of those medians. "
     "Services marked † may include physician fees and are left out of the quality analysis. "
+    "Services marked ‡ are the 2 childbirth DRGs (807, 788) added after the real fit, descriptive only. "
     "Fewer than 30 hospitals is marked thin."
 )
+
+
+# Footnote mark for each services.csv billing note. An unknown note fails loudly, so a new
+# note cannot silently inherit the wrong footnote.
+MARKS = {
+    "may include professional fees": "†",
+    "added after pre-registration; descriptive only": "‡",
+}
+
+
+def mark(note: str | None) -> str:
+    """Footnote mark for a service's billing note, or an empty string when it has none."""
+    if not note:
+        return ""
+    if note not in MARKS:
+        raise ValueError(f"no footnote mark for billing note {note!r}")
+    return " " + MARKS[note]
 
 
 def dollars(value: float | None) -> str:
@@ -34,10 +52,9 @@ def render(rows: list[tuple]) -> str:
         "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for service, code, code_type, note, rows_, hospitals, thin, p10, p50, p90 in rows:
-        mark = " †" if note else ""
         count = f"{hospitals} (thin)" if thin else str(hospitals)
         lines.append(
-            f"| {service}{mark} | {code_type} {code} | {rows_:,} | {count} "
+            f"| {service}{mark(note)} | {code_type} {code} | {rows_:,} | {count} "
             f"| {dollars(p10)} | {dollars(p50)} | {dollars(p90)} |"
         )
     return "\n".join(lines)

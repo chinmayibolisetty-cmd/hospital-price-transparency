@@ -2,6 +2,8 @@
 
 Raw downloads are deleted after extraction. This file records what was used so the work stays reproducible.
 
+**Inputs to the pre-registered run.** `trilliant_ca_prices_2026-12-16.parquet` and `trilliant_ca_facilities_2026-12-16.parquet` are the price inputs to the pre-registered models, which were fit once on the real star ratings at commit `1fd3139` (`preregistration-v3`). They are kept in `data/processed/` (not committed) so that run can be reproduced exactly. dbt now reads the 2026-12-20 files, which add only MS-DRG 807 and 788 (descriptive only); for the 10 pre-registered services every dbt table and model input built from them is identical to the 2026-12-16 build (verified 2026-12-20, see `docs/decision_log.md`).
+
 | File | Source | Download date | Rows | SHA-256 |
 | --- | --- | --- | --- | --- |
 | cms_hospital_general_information_2026-12-15.csv | [CMS Hospital General Information](https://data.cms.gov/provider-data/dataset/xubh-q36u) | 2026-12-15 | 5435 | ff2a82a7149975fb86348e7f901aa3bcd9f3701e8b0ecd0ab34702df193ff559 |

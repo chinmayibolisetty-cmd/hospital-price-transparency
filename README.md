@@ -30,7 +30,7 @@ Does paying more at a hospital buy better quality, and how much do prices for th
 ## Scope
 
 - **Region:** California
-- **Services:** about 13 CMS "shoppable" services (imaging, labs, procedures, childbirth, joint replacement, office visit)
+- **Services:** 15 services: 10 in the pre-registered quality analysis, plus 3 that may include physician fees and 2 childbirth DRGs (807, 788) added after the real fit, descriptive only.
 - **Out of scope:** physician fees billed separately; any one patient's out-of-pocket cost
 
 ## Status
@@ -97,7 +97,7 @@ Prices shown are negotiated facility rates, not anyone's out-of-pocket cost. Thi
 ## Prices by service
 
 <!-- price-summary:start -->
-Negotiated facility rates at California hospitals, not what a patient pays. Hospitals are CMS hospitals (CCNs): price lists linked to the same CCN are pooled, and price lists with no usable CMS match are left out. Each hospital's median comes first; the table shows the spread of those medians. Services marked † may include physician fees and are left out of the quality analysis. Fewer than 30 hospitals is marked thin.
+Negotiated facility rates at California hospitals, not what a patient pays. Hospitals are CMS hospitals (CCNs): price lists linked to the same CCN are pooled, and price lists with no usable CMS match are left out. Each hospital's median comes first; the table shows the spread of those medians. Services marked † may include physician fees and are left out of the quality analysis. Services marked ‡ are the 2 childbirth DRGs (807, 788) added after the real fit, descriptive only. Fewer than 30 hospitals is marked thin.
 
 | Service | Code | Comparable rates | Hospitals | 10th pct | Median | 90th pct |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -114,4 +114,6 @@ Negotiated facility rates at California hospitals, not what a patient pays. Hosp
 | New patient office visit, moderate † | CPT 99204 | 5,112 | 122 | $79 | $153 | $384 |
 | Vaginal delivery, routine care † | CPT 59400 | 1,503 | 101 | $1,994 | $3,534 | $9,869 |
 | Cesarean delivery, routine care † | CPT 59510 | 1,582 | 96 | $1,995 | $3,795 | $10,986 |
+| Vaginal delivery without sterilization or D&C, without CC/MCC ‡ | MS-DRG 807 | 3,222 | 150 | $6,498 | $7,557 | $11,575 |
+| Cesarean section without sterilization, without CC/MCC ‡ | MS-DRG 788 | 3,317 | 151 | $8,858 | $10,502 | $16,246 |
 <!-- price-summary:end -->

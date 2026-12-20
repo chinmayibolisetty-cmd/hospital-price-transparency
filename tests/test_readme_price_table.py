@@ -5,6 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 
+import pytest  # noqa: E402
+
 import readme_price_table as table  # noqa: E402
 
 ROWS = [
@@ -24,3 +26,11 @@ def test_replace_section_adds_then_replaces() -> None:
     second = table.replace_section(first, "new")
     assert first.count(table.START) == 1 and "old" in first
     assert second.count(table.START) == 1 and "new" in second and "old" not in second
+
+
+def test_mark_by_note() -> None:
+    assert table.mark(None) == ""
+    assert table.mark("may include professional fees") == " †"
+    assert table.mark("added after pre-registration; descriptive only") == " ‡"
+    with pytest.raises(ValueError):
+        table.mark("some new note")
