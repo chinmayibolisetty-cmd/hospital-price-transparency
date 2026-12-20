@@ -1,6 +1,6 @@
 # Analysis plan
 
-> **Status note (added 2026-12-20):** The real models were fit on 2026-12-18 under `preregistration-v3`; results are in [RESULTS.md](RESULTS.md). The plan text below is unchanged from the tagged version.
+> **Status note (added 2026-12-20):** The real models were fit on 2026-12-17 (Pacific; 2026-12-18 05:35 UTC per run_info.json) under `preregistration-v3`; results are in [RESULTS.md](RESULTS.md). The plan text below is unchanged from the tagged version.
 
 **Status: approved as final on 2026-12-17 (`preregistration-v1`), amended on 2026-12-17 (`preregistration-v2`, section 13; `preregistration-v3`, section 14). No models have been fit on the real star ratings.** Any later change is a new decision log entry and a new tag. Counts come from the dbt build of 2026-12-17 (`int_hospital_service_commercial`, `int_hospital_covariates`). Commercial includes Exchange/individual plans. Section 12 lists every pre-specified model and check. Rates are negotiated facility rates, not what a patient pays.
 
