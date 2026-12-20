@@ -158,7 +158,7 @@ footer { border-top: 1px solid var(--border); color: var(--text-secondary); font
   <div class="grid g-wide" style="margin-top:16px">
     <div class="card">
       <h3>The same service, very different prices</h3>
-      <p class="cap">Hospital median commercial rate: 10th to 90th percentile across hospitals (bar) and the median hospital (dot). Log scale.</p>
+      <p class="cap">Acute care hospitals' median commercial rate: 10th to 90th percentile across hospitals (bar) and the median hospital (dot). Log scale.</p>
       <div class="chart" id="ov-range" role="img" aria-label="Range of hospital median prices for each service"></div>
     </div>
     <div class="card">
@@ -376,7 +376,7 @@ function renderOverview() {
   $("#ov-lead").textContent = `${DATA.meta.n_hospitals_shown} California hospitals, 13 services and ${fmtInt(DATA.meta.n_rates)} negotiated commercial rates. The quality analysis covers ${st.n_hospitals} acute care hospitals with a star rating and 10 services.`;
   // spread across services (quality-model services)
   const ranges = QUALITY_SVCS.map((s) => {
-    const v = servicePrices(s.code).map((p) => p.median);
+    const v = servicePrices(s.code).filter((p) => HOSP_BY[p.ccn]?.type === "Acute care").map((p) => p.median);
     return { s, p10: quantile(v, 0.1), p50: quantile(v, 0.5), p90: quantile(v, 0.9), n: v.length };
   }).sort((a, b) => a.p50 - b.p50);
   const maxRatio = Math.max(...ranges.map((r) => r.p90 / r.p10));
@@ -384,7 +384,7 @@ function renderOverview() {
     { lbl: "Quality premium", val: fmtPct(st.pct), tag: "Inconclusive", desc: `Price difference per additional star. 95% CI ${fmtPct(st.pct_ci_low)} to ${fmtPct(st.pct_ci_high)}: rules out a premium above about 9% per star, but not a modest one.` },
     { lbl: "Market concentration", val: fmtPct(H.hhi_median_to_p90.value, 0), desc: `Higher prices in a highly concentrated county than in a median one (95% CI ${fmtPct(H.hhi_median_to_p90.ci_low, 0)} to ${fmtPct(H.hhi_median_to_p90.ci_high, 0)}). An association, not cause and effect.` },
     { lbl: "Set by the system", val: Math.round(H.system_share_between) + "%", desc: "of the price differences between hospitals is at the health-system level rather than the individual hospital." },
-    { lbl: "Spread for one service", val: "up to " + maxRatio.toFixed(1) + "×", desc: "between the 90th and 10th percentile hospital for the same service in the same state." },
+    { lbl: "Spread for one service", val: "up to " + maxRatio.toFixed(1) + "×", desc: "between the 90th and 10th percentile acute care hospital for the same service." },
   ];
   $("#kpis").innerHTML = k.map((x) => `<div class="card kpi"><div class="lbl">${x.lbl}${x.tag ? `<span class="tag">${x.tag}</span>` : ""}</div><div class="val">${x.val}</div><div class="desc">${x.desc}</div></div>`).join("");
 
