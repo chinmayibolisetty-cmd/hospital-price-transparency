@@ -108,6 +108,8 @@ select, input[type="search"] { font: inherit; font-size: 14px; padding: 7px 10px
 .sw.hatch { background-image: repeating-linear-gradient(45deg, var(--pattern-ink) 0 1.5px, transparent 1.5px 4.5px); }
 .sw.dots { background-image: radial-gradient(var(--pattern-ink) 1px, transparent 1.4px); background-size: 4px 4px; }
 .sw.xhatch { background-image: repeating-linear-gradient(45deg, var(--pattern-ink) 0 1.2px, transparent 1.2px 5px), repeating-linear-gradient(-45deg, var(--pattern-ink) 0 1.2px, transparent 1.2px 5px); }
+.size-legend { align-items: center; }
+.size-legend .bub { display: inline-block; border-radius: 50%; background: var(--series-1); opacity: 0.75; vertical-align: middle; margin-right: 6px; }
 .glyph { display: inline-block; width: 14px; margin-right: 6px; text-align: center; font-size: 14px; line-height: 1; }
 .sw.ring { border-radius: 50%; background: transparent !important; border: 2px solid var(--series-1); }
 .ramp { display: inline-flex; align-items: center; gap: 8px; }
@@ -248,8 +250,9 @@ footer { border-top: 1px solid var(--border); color: var(--text-secondary); font
     </div>
     <div class="card">
       <h3>Concentration and price, by county</h3>
-      <p class="cap">Each circle is a county: the median price index of its hospitals in the sample, sized by the number of hospitals. Unadjusted; the model estimate in the headline controls for quality, ownership, size and income.</p>
+      <p class="cap">Each circle is a county: the median price index of its hospitals in the sample. Circle area is proportional to the number of sample hospitals (exact counts on hover). Unadjusted; the model estimate in the headline controls for quality, ownership, size and income.</p>
       <div class="chart tall" id="m-scatter" role="img" aria-label="County concentration against median price index"></div>
+      <div class="legend-row size-legend" id="m-size-legend"></div>
     </div>
   </div>
   <div class="grid g2" style="margin-top:16px">
@@ -277,7 +280,7 @@ footer { border-top: 1px solid var(--border); color: var(--text-secondary); font
     <div class="legend-row">
       <span><span class="sw" style="background:var(--series-1)"></span>Between hospitals</span>
       <span><span class="sw hatch" style="background-color:var(--series-2);--pattern-ink:rgba(0,0,0,0.5)"></span>Between insurers</span>
-      <span><span class="sw dots" style="background-color:var(--neutral-fill)"></span>Other (plans, contract terms, noise)</span>
+      <span class="muted">Right column: Other (plans, contract terms, noise)</span>
     </div>
     <details><summary>Show as a table</summary><div class="table-scroll" style="margin-top:8px"><table id="d-table"></table></div></details>
   </div>
@@ -560,9 +563,12 @@ function renderMarket() {
   $("#m-legend").innerHTML = HHI_BINS.map((b, i) => `<span><span class="sw" style="background:${ramp[i]}"></span>${b.label}</span>`).join("") + `<span><span class="sw" style="background:${cssv("--surface-2")};border:1px solid var(--border)"></span>No hospital</span>`;
 
   const cs = DATA.counties.filter((c) => c.sample_hospitals && c.county_hhi != null);
+  // Circle AREA is proportional to the hospital count (not diameter), so size is not exaggerated.
+  const MAXD = 40, maxN = Math.max(...cs.map((c) => c.sample_hospitals));
+  const diam = (n) => MAXD * Math.sqrt(n / maxN);
   Plotly.react("m-scatter", [{
     type: "scatter", mode: "markers", x: cs.map((c) => c.county_hhi), y: cs.map((c) => c.median_index),
-    marker: { size: cs.map((c) => 8 + Math.sqrt(c.sample_hospitals) * 5), color: cssv("--series-1"), opacity: 0.75, line: { color: cssv("--surface-1"), width: 1.5 } },
+    marker: { size: cs.map((c) => c.sample_hospitals), sizemode: "area", sizeref: 2 * maxN / (MAXD * MAXD), sizemin: 3, color: cssv("--series-1"), opacity: 0.75, line: { color: cssv("--surface-1"), width: 1.5 } },
     customdata: cs.map((c) => [c.county, fmtInt(c.county_hhi), c.sample_hospitals, c.median_index.toFixed(2)]),
     hovertemplate: "<b>%{customdata[0]} County</b><br>HHI %{customdata[1]}<br>%{customdata[2]} sample hospitals · median price index %{customdata[3]}<extra></extra>",
   }], baseLayout({
@@ -572,6 +578,7 @@ function renderMarket() {
     xaxis: axis({ title: { text: "County HHI (log scale)" }, type: "log", tickvals: [500, 1000, 2000, 5000, 10000], ticktext: ["500", "1,000", "2,000", "5,000", "10,000"] }),
     yaxis: axis({ title: { text: "Median price index" }, zerolinecolor: cssv("--axis") }),
   }), CONFIG);
+  $("#m-size-legend").innerHTML = "<span>Hospitals in sample:</span>" + [...new Set([1, 5, maxN])].filter((n) => n <= maxN).map((n) => `<span><span class="bub" style="width:${diam(n).toFixed(1)}px;height:${diam(n).toFixed(1)}px"></span>${n}</span>`).join("");
 
   const parts = [
     { n: "Between health systems", v: H.system_share_nonservice, c: cssv("--series-1"), pat: "", cls: "" },
@@ -598,12 +605,24 @@ function renderDrivers() {
   const rows = QUALITY_SVCS.filter((s) => s.share_hospital != null).sort((a, b) => a.share_hospital - b.share_hospital);
   const y = rows.map((s) => short(s));
   const surf = cssv("--surface-1");
-  const tr = (k, name, color, light, pat, ink) => ({ type: "bar", orientation: "h", name, y, x: rows.map((s) => s[k] * 100), marker: { color, pattern: PAT(pat, ink), line: { color: surf, width: 2 } },
-    text: rows.map((s) => Math.round(s[k] * 100) + "%"), textposition: "inside", insidetextanchor: "middle", textfont: { color: ink ? "#191919" : light ? cssv("--text-primary") : "#fff", size: 12 },
-    customdata: rows.map((s) => [s.n_rates, s.n_hosp, s.n_payers]),
-    hovertemplate: `<b>%{y}</b><br>${name}: %{x:.0f}%<br>%{customdata[0]} rates · %{customdata[2]} insurers<extra></extra>` });
-  Plotly.react("d-bars", [tr("share_hospital", "Between hospitals", cssv("--series-1")), tr("share_payer", "Between insurers", cssv("--series-2"), true, "/", "rgba(0,0,0,0.5)"), tr("share_residual", "Other", cssv("--neutral-fill"), true, ".")],
-    baseLayout({ barmode: "stack", margin: { l: 160, r: 10, t: 6, b: 48 }, xaxis: axis({ range: [0, 100], ticksuffix: "%", title: { text: "Share of variance in log negotiated rates" } }), yaxis: axis({ tickfont: { color: cssv("--text-primary") }, gridcolor: "rgba(0,0,0,0)" }) }), CONFIG);
+  // Diverging bars: hospital share extends left of zero, insurer share right, so both are read
+  // as length from the same baseline. The residual ("Other") is listed as text at the right.
+  const tr = (k, name, color, sign, pat, ink, txt) => ({ type: "bar", orientation: "h", name, y, x: rows.map((s) => sign * s[k] * 100), marker: { color, pattern: PAT(pat, ink), line: { color: surf, width: 1 } },
+    text: rows.map((s) => Math.round(s[k] * 100) + "%"), textposition: "inside", insidetextanchor: sign < 0 ? "start" : "end", textfont: { color: txt, size: 12 },
+    customdata: rows.map((s) => [Math.round(s[k] * 100), s.n_rates, s.n_payers, Math.round(s.share_residual * 100)]),
+    hovertemplate: `<b>%{y}</b><br>${name}: %{customdata[0]}%<br>Other: %{customdata[3]}%<br>%{customdata[1]} rates · %{customdata[2]} insurers<extra></extra>` });
+  const M = 55, ticks = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50];
+  Plotly.react("d-bars", [tr("share_hospital", "Between hospitals", cssv("--series-1"), -1, "", undefined, "#fff"), tr("share_payer", "Between insurers", cssv("--series-2"), 1, "/", "rgba(0,0,0,0.5)", "#191919")],
+    baseLayout({ barmode: "relative", bargap: 0.3, margin: { l: 160, r: 74, t: 30, b: 48 },
+      shapes: [{ type: "line", xref: "x", yref: "paper", x0: 0, x1: 0, y0: 0, y1: 1, line: { color: cssv("--ref-line"), width: 2 } }],
+      annotations: [
+        { xref: "x", yref: "paper", x: -1.5, y: 1.02, xanchor: "right", yanchor: "bottom", text: "← Between hospitals", showarrow: false, font: { size: 12.5, color: cssv("--text-primary") } },
+        { xref: "x", yref: "paper", x: 1.5, y: 1.02, xanchor: "left", yanchor: "bottom", text: "Between insurers →", showarrow: false, font: { size: 12.5, color: cssv("--text-primary") } },
+        { xref: "paper", yref: "paper", x: 1.01, y: 1.02, xanchor: "left", yanchor: "bottom", text: "Other", showarrow: false, font: { size: 12, color: cssv("--text-secondary") } },
+        ...rows.map((s, i) => ({ xref: "paper", yref: "y", x: 1.01, y: y[i], xanchor: "left", text: Math.round(s.share_residual * 100) + "%", showarrow: false, font: { size: 12, color: cssv("--text-secondary") } })),
+      ],
+      xaxis: axis({ range: [-M, M], tickvals: ticks, ticktext: ticks.map((t) => Math.abs(t) + "%"), zeroline: false, title: { text: "Share of variance in log negotiated rates" } }),
+      yaxis: axis({ tickfont: { color: cssv("--text-primary") }, gridcolor: "rgba(0,0,0,0)" }) }), CONFIG);
   $("#d-table").innerHTML = "<thead><tr><th>Service</th><th class='num'>Hospitals</th><th class='num'>Insurers</th><th class='num'>Other</th><th class='num'>Rates</th></tr></thead><tbody>" +
     [...rows].reverse().map((s) => `<tr><td>${esc(s.service)}</td><td class="num">${Math.round(s.share_hospital * 100)}%</td><td class="num">${Math.round(s.share_payer * 100)}%</td><td class="num">${Math.round(s.share_residual * 100)}%</td><td class="num">${fmtInt(s.n_rates)}</td></tr>`).join("") + "</tbody>";
 }
