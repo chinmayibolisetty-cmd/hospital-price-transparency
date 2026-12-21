@@ -1,5 +1,7 @@
 # What Does It Actually Cost? Hospital Price Variation vs. Quality in California
 
+**[Open the interactive dashboard →](https://chinmayibolisetty-cmd.github.io/hospital-price-transparency/)**
+
 An end-to-end data project using real U.S. hospital price transparency data, CMS quality ratings and Census data.
 
 ## Key findings
@@ -12,11 +14,22 @@ An end-to-end data project using real U.S. hospital price transparency data, CMS
 
 ## Dashboard
 
-The dashboard works offline: double-click [dashboard/index.html](dashboard/index.html) to open it in a browser, with no server or internet connection needed (details in [dashboard/README.md](dashboard/README.md)).
+[Open it online](https://chinmayibolisetty-cmd.github.io/hospital-price-transparency/), or double-click [dashboard/index.html](dashboard/index.html) to use it offline (details in [dashboard/README.md](dashboard/README.md)).
 
-![Dashboard overview: key findings and the price spread for each service](dashboard/screenshots/overview.png)
+![Overview: key findings and the price spread for each service](dashboard/screenshots/overview.png)
+*Overview: headline results and how far prices for each service spread across acute care hospitals.*
 
-![Quality vs. price: the star-rating estimate with every sensitivity check, and star rating vs. price index](dashboard/screenshots/quality.png)
+![Quality vs. price: the star-rating estimate with every sensitivity check, and star rating vs. price index](dashboard/screenshots/quality_vs_price.png)
+*Quality vs. price: the per-star estimate with every sensitivity check, and each hospital's star rating against its price index.*
+
+![Price explorer: a map and sortable table of hospital prices for one service](dashboard/screenshots/price_explorer.png)
+*Price explorer: pick a service to map each hospital's median negotiated rate against the state median, with stars and insurer counts.*
+
+![Markets and health systems: county concentration, concentration vs. price, and the variance split](dashboard/screenshots/markets_systems.png)
+*Markets and health systems: county market concentration, its link to price, and how much variation sits between systems.*
+
+![Hospital vs. insurer: variance in negotiated rates split by hospital, insurer and other, for each service](dashboard/screenshots/hospital_vs_insurer.png)
+*Hospital or insurer: procedures vary mostly by hospital; imaging and lab tests vary more by insurer.*
 
 ## Question
 

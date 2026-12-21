@@ -1,0 +1,43 @@
+# Publish the offline dashboard (dashboard/ only) to GitHub Pages.
+# dashboard/index.html is the site's home page. Nothing outside dashboard/ is deployed.
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; let a running deployment finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Guard: stop the deploy if the page ever picks up a local path or a raw-data reference.
+      - name: Check dashboard for local paths and data files
+        run: |
+          if grep -nE '/Users/|/home/runner|data/(raw|processed)|\.duckdb|\.parquet' dashboard/index.html; then
+            echo "::error::dashboard/index.html references a local path or data file"; exit 1
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
