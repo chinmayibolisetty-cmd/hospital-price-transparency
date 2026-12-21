@@ -8,7 +8,7 @@ Analyze real U.S. hospital price transparency data (California, ~13 shoppable se
 - `dbt/` models: staging -> intermediate -> marts (star schema)
 - `llm/` prompts (versioned), gold labels, model labels, evaluation
 - `analysis/` notebooks and SQL for statistics and ML
-- `dashboard/` offline interactive dashboard: one self-contained HTML file built with Plotly (`build_dashboard.py`), plus screenshots
+- `dashboard/` offline interactive dashboard: index.html (data embedded) plus plotly.min.js beside it, built by dashboard/build_dashboard.py; keep the two files together for offline use; screenshots in `dashboard/screenshots/`
 - `docs/decision_log.md` one line per session: what Claude suggested vs. what I chose
 
 ## Rules
