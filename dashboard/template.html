@@ -416,7 +416,7 @@ const exState = { sort: "name", dir: 1 };
 function initExplorer() {
   const sel = $("#ex-service");
   const order = [...SVC].sort((a, b) => (b.in_quality_model - a.in_quality_model) || a.service.localeCompare(b.service));
-  sel.innerHTML = order.map((s) => `<option value="${s.code}">${esc(s.service)}${s.code_billing_note ? " †" : ""}</option>`).join("");
+  sel.innerHTML = order.map((s) => `<option value="${s.code}">${esc(s.service)}${s.code_billing_note === "may include professional fees" ? " †" : s.code_billing_note ? " ‡" : ""}</option>`).join("");
   sel.value = "70553";
   ["#ex-service", "#ex-type"].forEach((id) => $(id).addEventListener("change", renderExplorer));
   $("#ex-search").addEventListener("input", renderExplorer);
@@ -433,7 +433,7 @@ function renderExplorer() {
   const s = SVC_BY[code];
   $("#ex-map-title").textContent = s.service;
   $("#ex-map-cap").textContent = `Median California hospital: ${fmtUsd(med)}. ${rows.length} hospitals shown.` + (s.code_billing_note === "may include professional fees" ? " † This code may include physician fees; shown for reference only."
-    : s.code_billing_note ? " † Added after pre-registration; descriptive only, not part of the quality analysis." : "");
+    : s.code_billing_note ? " ‡ Added after pre-registration; descriptive only, not part of the quality analysis." : "");
   $("#ex-ramp").style.background = `linear-gradient(90deg, ${cssv("--div-low")}, ${cssv("--div-mid")}, ${cssv("--div-high")})`;
   $("#ex-ramp-note").textContent = "Color: ½× to 2× the median hospital";
   const pts = rows.filter((r) => r.h.lat != null);
