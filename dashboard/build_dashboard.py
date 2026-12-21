@@ -1,7 +1,7 @@
 """Build the offline dashboard: dashboard/index.html.
 
 Reads the dbt database and the saved model results, packs them into one JSON
-object, and writes a single self-contained HTML file (Plotly.js inlined), so
+object, and writes index.html with the data embedded plus plotly.min.js beside it, so
 the dashboard opens by double-click with no server and no internet.
 
 Run from the repo root after `dbt build` and `analysis/run_models.py`:
@@ -210,9 +210,10 @@ def build_data() -> dict:
 def main() -> None:
     data = build_data()
     template = (HERE / "template.html").read_text()
-    html = template.replace("/*__PLOTLY__*/", get_plotlyjs()).replace(
-        "/*__DATA__*/null", json.dumps(data, separators=(",", ":"))
-    )
+    # Plotly.js goes in its own file beside index.html: the page stays small (fast on phones,
+    # readable by LinkedIn's link preview) and still works offline when the folder is kept together.
+    (HERE / "plotly.min.js").write_text(get_plotlyjs())
+    html = template.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
     out = HERE / "index.html"
     out.write_text(html)
     print(f"Wrote {out} ({out.stat().st_size / 1e6:.1f} MB): "

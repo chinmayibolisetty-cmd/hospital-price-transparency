@@ -1,6 +1,6 @@
 # Dashboard
 
-`index.html` is a self-contained interactive dashboard. Open it by double-clicking: it needs no server and no internet connection (Plotly.js and all data are embedded in the file).
+`index.html` is the interactive dashboard; `plotly.min.js` beside it is the charting library. Open `index.html` by double-clicking: it needs no server and no internet connection, as long as the two files stay in the same folder. All data is embedded in `index.html`.
 
 ## Pages
 
