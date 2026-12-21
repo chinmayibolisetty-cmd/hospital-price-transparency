@@ -197,7 +197,7 @@ footer { border-top: 1px solid var(--border); color: var(--text-secondary); font
       <h3 id="ex-map-title"></h3>
       <p class="cap" id="ex-map-cap"></p>
       <div class="chart tall" id="ex-map" role="img" aria-label="Map of California hospitals colored by price"></div>
-      <div class="legend-row"><span class="ramp"><span>Lower</span><span class="bar" id="ex-ramp"></span><span>Higher</span></span><span id="ex-ramp-note"></span><span><span class="glyph">▼</span>below 0.85×</span><span><span class="glyph">●</span>near median</span><span><span class="glyph">▲</span>above 1.15×</span></div>
+      <div class="legend-row"><span class="ramp"><span>Lower</span><span class="bar" id="ex-ramp"></span><span>Higher</span></span><span id="ex-ramp-note"></span><span><span class="glyph">▼</span>below 0.87×</span><span><span class="glyph">●</span>near median</span><span><span class="glyph">▲</span>above 1.15×</span></div>
     </div>
     <div class="card">
       <h3>Hospitals</h3>
@@ -425,6 +425,11 @@ function renderOverview() {
 }
 
 // ---------- EXPLORER
+// Display-only cutoffs for marker shape: ±15% around the median on the ratio
+// (log) scale, so "cheaper" and "pricier" are symmetric. Not used in any
+// analysis or result; chosen so shape changes only for clearly visible differences.
+const RATIO_HIGH = 1.15;
+const RATIO_LOW = 1 / RATIO_HIGH; // ≈ 0.87×
 const exState = { sort: "name", dir: 1 };
 function initExplorer() {
   const sel = $("#ex-service");
@@ -454,7 +459,7 @@ function renderExplorer() {
   const markers = {
     type: "scatter", mode: "markers",
     x: pts.map((r) => r.h.lon * KX), y: pts.map((r) => r.h.lat),
-    marker: { size: 10, symbol: pts.map((r) => r.ratio < 0.85 ? "triangle-down" : r.ratio > 1.15 ? "triangle-up" : "circle"), color: pts.map((r) => Math.max(-LIM, Math.min(LIM, Math.log(r.ratio)))), cmin: -LIM, cmax: LIM,
+    marker: { size: 10, symbol: pts.map((r) => r.ratio < RATIO_LOW ? "triangle-down" : r.ratio > RATIO_HIGH ? "triangle-up" : "circle"), color: pts.map((r) => Math.max(-LIM, Math.min(LIM, Math.log(r.ratio)))), cmin: -LIM, cmax: LIM,
       colorscale: VIRIDIS, line: { color: cssv("--marker-edge"), width: 0.8 } },
     customdata: pts.map((r) => [r.h.name, r.h.system, r.h.county, fmtUsd(r.median), r.ratio.toFixed(2), r.n_payers, r.h.stars ? r.h.stars + " stars" : "Not rated"]),
     hovertemplate: "<b>%{customdata[0]}</b><br>%{customdata[1]} · %{customdata[2]} County<br>Median commercial rate: %{customdata[3]} (%{customdata[4]}× state median)<br>%{customdata[5]} insurers · %{customdata[6]}<extra></extra>",
